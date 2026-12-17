@@ -67,14 +67,18 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL('/auth/redirect', request.url))
   }
 
-  // Login হলে session start করো
+  // Login হলে session start — forward auth cookies so identity is server-verified
   if (user && pathname === '/auth/redirect') {
     const sessionCheckUrl = new URL('/api/session/start', request.url)
+    const cookieHeader = request.headers.get('cookie') || ''
     fetch(sessionCheckUrl.toString(), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(cookieHeader ? { Cookie: cookieHeader } : {}),
+      },
+      // Identity is taken only from session cookies on the server; body has no user_id
       body: JSON.stringify({
-        user_id: user.id,
         device_info: request.headers.get('user-agent') || 'unknown',
       }),
     }).catch(() => {})
