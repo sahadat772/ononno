@@ -1,13 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import Groq from "groq-sdk";
 import { requireRole } from "@/lib/api-auth";
 import { ExtractSyllabusSchema, validateBody } from "@/lib/validation";
 import { audit } from "@/lib/audit";
 import { rateLimit, rateLimitDefaults } from "@/lib/rateLimiter";
-
-const groq = new Groq({
-  apiKey: process.env.GROQ_API_KEY,
-});
+import { getGroqClient } from "@/lib/groq";
 
 const MAX_BASE64_LENGTH = 4_000_000;
 
@@ -385,6 +381,7 @@ export async function POST(req: NextRequest) {
     // 6. Groq Vision Request
     // --------------------------------------------------
 
+    const groq = getGroqClient();
     const response = await groq.chat.completions.create({
       model: "qwen/qwen3.6-27b",
 

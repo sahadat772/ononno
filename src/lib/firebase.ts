@@ -1,4 +1,4 @@
-import { initializeApp, getApps } from 'firebase/app'
+import { initializeApp, getApps, type FirebaseApp } from 'firebase/app'
 import { getMessaging, getToken, onMessage, isSupported } from 'firebase/messaging'
 
 const firebaseConfig = {
@@ -10,7 +10,14 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 }
 
-const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0]
+const hasFirebaseConfig = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId)
+
+let app: FirebaseApp | null = null
+if (getApps().length > 0) {
+  app = getApps()[0]
+} else if (hasFirebaseConfig) {
+  app = initializeApp(firebaseConfig)
+}
 
 async function getOrRegisterSw(): Promise<ServiceWorkerRegistration | undefined> {
   if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return undefined
@@ -29,6 +36,7 @@ async function getOrRegisterSw(): Promise<ServiceWorkerRegistration | undefined>
 
 export async function getFCMToken(): Promise<string | null> {
   try {
+    if (!app) return null
     const supported = await isSupported()
     if (!supported) {
       console.log('FCM not supported in this browser')
@@ -59,6 +67,7 @@ export async function getFCMToken(): Promise<string | null> {
 
 export async function onForegroundMessage(callback: (payload: unknown) => void) {
   try {
+    if (!app) return
     const supported = await isSupported()
     if (!supported) return
     const messaging = getMessaging(app)

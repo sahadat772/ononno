@@ -30,7 +30,7 @@
   body {
     background: var(--background);
     color: var(--foreground);
-    font-family: 'Inter', 'Noto Sans Bengali', sans-serif;
+    font-family: 'Hind Siliguri', 'Plus Jakarta Sans', 'Noto Sans Bengali', sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }

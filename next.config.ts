@@ -1,6 +1,25 @@
 import type { NextConfig } from 'next'
 
+const devHostOrigins = [
+  'localhost',
+  '127.0.0.1',
+  '*.run.app',
+  '*.asia-east1.run.app',
+]
+for (const envUrl of [process.env.APP_URL, process.env.NEXT_PUBLIC_APP_URL]) {
+  if (envUrl) {
+    try {
+      const host = new URL(envUrl).hostname
+      if (host && !devHostOrigins.includes(host)) devHostOrigins.push(host)
+    } catch {
+      /* ignore invalid URL */
+    }
+  }
+}
+
 const nextConfig: NextConfig = {
+  output: 'standalone',
+  allowedDevOrigins: devHostOrigins,
 
   // ── Images ──────────────────────────────────────────────────────
   images: {
@@ -29,10 +48,6 @@ const nextConfig: NextConfig = {
           {
             key: 'X-Content-Type-Options',
             value: 'nosniff',
-          },
-          {
-            key: 'X-Frame-Options',
-            value: 'DENY',
           },
           {
             key: 'X-XSS-Protection',

@@ -1,10 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
-import Groq from 'groq-sdk'
-
-const groq = new Groq({ apiKey: process.env.GROQ_API_KEY })
+import { getGroqClient } from '@/lib/groq'
 
 export async function POST(req: NextRequest) {
     try {
+        const groq = getGroqClient()
         const { lessonTitle, lessonContent, lessonType } = await req.json()
 
         const prompt = `তুমি বাংলাদেশের একজন অভিজ্ঞ শিক্ষক। 

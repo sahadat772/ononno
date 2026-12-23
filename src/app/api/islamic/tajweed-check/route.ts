@@ -1,12 +1,11 @@
-import Groq from 'groq-sdk'
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
+import { getGroqClient } from '@/lib/groq'
 import type { TajweedRuleId } from '@/types/database'
-
-const groq = new Groq({ apiKey: process.env.GROQ_API_KEY })
 
 export async function POST(req: NextRequest) {
     try {
+        const groq = getGroqClient()
         const supabase = await createServerSupabaseClient()
 
         // Auth check

@@ -1,14 +1,16 @@
 import { createClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
 
-// Service Role client — RLS bypass করবে
-const adminSupabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-)
-
 export async function POST(req: NextRequest) {
     try {
+        const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()
+        const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
+        if (!url || !key) {
+            return NextResponse.json({ error: 'Supabase not configured' }, { status: 503 })
+        }
+
+        // Service Role client — RLS bypass করবে
+        const adminSupabase = createClient(url, key)
 
         const body = await req.json()
         const { user_id, device_info } = body

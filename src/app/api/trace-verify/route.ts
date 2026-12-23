@@ -1,14 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
-import Groq from 'groq-sdk'
 import { requireRole } from '@/lib/api-auth'
 import { TraceVerifySchema, validateBody } from '@/lib/validation'
 import { rateLimit, rateLimitDefaults } from '@/lib/rateLimiter'
 import { audit } from '@/lib/audit'
-
-const groq = new Groq({ apiKey: process.env.GROQ_API_KEY })
+import { getGroqClient } from '@/lib/groq'
 
 export async function POST(req: NextRequest) {
     try {
+        const groq = getGroqClient()
         const auth = await requireRole(['student', 'teacher', 'parent', 'admin'])
         if ('error' in auth) return auth.error
 
