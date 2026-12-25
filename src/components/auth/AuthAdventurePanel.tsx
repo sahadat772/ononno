@@ -1,94 +1,105 @@
 import Link from 'next/link'
-import Image from 'next/image'
+import { Check } from 'lucide-react'
+import ResilientPhoto from '@/components/shared/ResilientPhoto'
 
 type Variant = 'login' | 'register'
 
+const REGISTER_POINTS = [
+  'নার্সারি থেকে দ্বাদশ শ্রেণি পর্যন্ত রিভিউড NCTB পাঠ',
+  'অধ্যায়ভিত্তিক কুইজ ও বাংলা ভয়েস অনুশীলন',
+  'অভিভাবক ও শিক্ষকের জন্য আলাদা অগ্রগতি রিপোর্ট',
+  'ইসলামিক শিক্ষা ও নৈতিক চর্চার আলাদা মডিউল',
+]
+
 /**
- * Illustrated side panel for auth screens (mock: adventure landscape).
+ * Editorial photo-backed side panel for login and registration screens.
  */
 export default function AuthAdventurePanel({ variant }: { variant: Variant }) {
   const isLogin = variant === 'login'
 
   return (
-    <div className="relative flex h-full min-h-dvh w-full flex-col justify-between overflow-hidden bg-gradient-to-br from-sky-400 via-cyan-400 to-emerald-400 p-8 text-white">
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute -right-16 top-10 h-40 w-40 rounded-full bg-white/25 blur-2xl" />
-        <div className="absolute bottom-0 left-0 right-0 h-2/5 bg-gradient-to-t from-emerald-700/80 via-lime-600/40 to-transparent" />
-        <div className="absolute bottom-16 left-8 h-24 w-24 rounded-full bg-amber-300/30 blur-xl" />
-        <div className="absolute bottom-24 right-12 h-32 w-40 rounded-[40%] bg-teal-800/40" />
-      </div>
+    <div className="relative flex h-full min-h-dvh w-full flex-col justify-between overflow-hidden bg-emerald-950 p-10 text-white">
+      <ResilientPhoto
+        src={isLogin ? '/images/hero-home-learning.jpg' : '/images/family-learning-moment.jpg'}
+        alt={
+          isLogin
+            ? 'বাংলাদেশি শিক্ষার্থী আলোময় পড়ার টেবিলে বই নিয়ে পড়াশোনা করছে'
+            : 'অভিভাবক ও সন্তান বাসায় একসাথে বই নিয়ে শিখছেন'
+        }
+        fallbackTitle="অনন্য বাংলা শিক্ষা"
+        className="absolute inset-0 h-full w-full object-cover object-center"
+      />
+
+      {/* Measured contrast scrim for accessible white typography */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-gradient-to-t from-emerald-950/92 via-emerald-950/72 to-emerald-950/55"
+      />
 
       <div className="relative z-10">
         <Link href="/" className="inline-flex items-center gap-2.5">
-          <Image src="/icons/logo-icon.png" alt="ONONNO" width={40} height={40} className="rounded-xl shadow-lg" />
-          <div>
-            <p className="text-lg font-black tracking-tight">ONONNO</p>
-            <p className="text-[10px] font-semibold text-white/90">Learn · Explore · Achieve</p>
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/icons/logo-icon.png"
+            alt="অনন্য"
+            width={36}
+            height={36}
+            referrerPolicy="no-referrer"
+            className="h-9 w-9 rounded-lg object-cover"
+          />
+          <span
+            className="text-xl font-bold tracking-tight text-white"
+            style={{ fontFamily: '"Noto Serif Bengali", Georgia, serif' }}
+          >
+            অনন্য
+          </span>
         </Link>
       </div>
 
-      <div className="relative z-10 my-auto max-w-sm py-10">
+      <div className="relative z-10 my-auto max-w-md py-12">
         {isLogin ? (
           <>
-            <h2 className="text-3xl font-black leading-tight drop-shadow-sm xl:text-4xl">
-              Your Learning Adventure Begins Here!
-            </h2>
-            <p className="mt-4 text-sm leading-relaxed text-white/95">
-              Explore the world of knowledge with NCTB-based interactive lessons, fun quizzes,
-              real-life missions and more.
+            <p className="text-xs font-medium tracking-wide text-emerald-200">
+              NCTB পাঠ্যক্রম · ইসলামিক শিক্ষা · বাংলাদেশ
             </p>
-            <div className="mt-8 inline-flex items-center gap-2 rounded-2xl border border-white/30 bg-white/15 px-4 py-3 backdrop-blur-sm">
-              <span className="text-2xl">🪧</span>
-              <div>
-                <p className="text-sm font-black">Small Steps</p>
-                <p className="text-xs font-semibold text-white/90">Big Dreams</p>
-              </div>
-            </div>
+            <h2
+              className="mt-3 text-balance text-3xl font-semibold leading-snug text-white xl:text-[2.25rem]"
+              style={{ fontFamily: '"Noto Serif Bengali", Georgia, serif' }}
+            >
+              প্রতিদিনের পড়াশোনা এখন আরও গুছানো ও শান্ত
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-emerald-50/90 sm:text-base">
+              আপনার ড্যাশবোর্ডে প্রবেশ করে অধ্যায়ভিত্তিক পাঠ, কুইজ ও অগ্রগতির সারাংশ দেখুন।
+            </p>
           </>
         ) : (
           <>
-            <h2 className="text-3xl font-black leading-tight drop-shadow-sm xl:text-4xl">
-              More Than Just Study — It&apos;s an Adventure!
+            <p className="text-xs font-medium tracking-wide text-emerald-200">
+              নিরাপদ ও রিভিউড বাংলা শিক্ষা
+            </p>
+            <h2
+              className="mt-3 text-balance text-3xl font-semibold leading-snug text-white xl:text-[2.25rem]"
+              style={{ fontFamily: '"Noto Serif Bengali", Georgia, serif' }}
+            >
+              শুরু করুন আপনার শ্রেণিভিত্তিক শেখার যাত্রা
             </h2>
-            <ul className="mt-6 space-y-3">
-              {[
-                { icon: '📚', t: 'NCTB Based Curriculum' },
-                { icon: '🎮', t: 'Interactive Learning' },
-                { icon: '🗺️', t: 'Real Life Missions' },
-                { icon: '⚡', t: 'XP & Rewards' },
-                { icon: '🧭', t: 'Personalized Journey' },
-              ].map((item) => (
-                <li
-                  key={item.t}
-                  className="flex items-center gap-3 rounded-xl border border-white/25 bg-white/15 px-3 py-2.5 backdrop-blur-sm"
-                >
-                  <span className="grid size-9 place-items-center rounded-lg bg-white/20 text-lg">
-                    {item.icon}
-                  </span>
-                  <span className="text-sm font-bold">{item.t}</span>
+            <ul className="mt-6 space-y-3 border-t border-white/20 pt-6">
+              {REGISTER_POINTS.map((point) => (
+                <li key={point} className="flex items-start gap-2.5 text-sm text-emerald-50/95">
+                  <Check
+                    className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300"
+                    aria-hidden="true"
+                  />
+                  <span>{point}</span>
                 </li>
               ))}
             </ul>
-            <div className="mt-8 inline-flex items-center gap-2 rounded-2xl border border-white/30 bg-white/15 px-4 py-3 backdrop-blur-sm">
-              <span className="text-2xl">🪧</span>
-              <div>
-                <p className="text-sm font-black">Class 1–12</p>
-                <p className="text-xs font-semibold text-white/90">NCTB Curriculum</p>
-              </div>
-            </div>
           </>
         )}
       </div>
 
-      <div className="relative z-10 flex flex-wrap gap-2 text-[11px] font-semibold text-white/90">
-        <span className="rounded-full bg-white/20 px-2.5 py-1">📚 NCTB Curriculum</span>
-        <span className="rounded-full bg-white/20 px-2.5 py-1">🤖 AI Powered</span>
-        <span className="rounded-full bg-white/20 px-2.5 py-1">1–12 Classes</span>
-      </div>
-
-      <div className="pointer-events-none absolute bottom-28 right-6 text-7xl drop-shadow-lg xl:text-8xl">
-        {isLogin ? '🧒🎒' : '👦🎒'}
+      <div className="relative z-10 border-t border-white/20 pt-5 text-xs text-emerald-100/85">
+        নার্সারি থেকে দ্বাদশ শ্রেণি · শিক্ষার্থী, অভিভাবক ও শিক্ষক প্যানেল
       </div>
     </div>
   )

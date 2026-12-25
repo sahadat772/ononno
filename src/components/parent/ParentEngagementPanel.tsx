@@ -67,13 +67,19 @@ export default function ParentEngagementPanel() {
   const [hour, setHour] = useState(12)
 
   useEffect(() => {
-    setHour(dhakaHourNow())
-    try {
-      const raw = localStorage.getItem(PREFS_STORAGE_KEY)
-      if (raw) setPrefs(mergePrefs(JSON.parse(raw)))
-    } catch {
-      /* ignore */
-    }
+    const timer = setTimeout(() => {
+      setHour(dhakaHourNow())
+      try {
+        const raw = localStorage.getItem(PREFS_STORAGE_KEY)
+        if (raw) setPrefs(mergePrefs(JSON.parse(raw)))
+      } catch {
+        /* ignore */
+      }
+    }, 0)
+    return () => clearTimeout(timer)
+  }, [])
+
+  useEffect(() => {
     fetch('/api/parent/preferences', { cache: 'no-store' })
       .then((r) => r.json())
       .then((d) => {

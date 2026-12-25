@@ -116,7 +116,7 @@ export async function GET() {
   }
 
   const subjectIds = [...weekSecBySubject.keys()].filter((id) => id !== "unknown");
-  let nameMap = new Map<string, string>();
+  const nameMap = new Map<string, string>();
   if (subjectIds.length > 0) {
     const { data: subjects } = await supabase
       .from("curriculum_subjects")

@@ -67,7 +67,7 @@ export async function GET() {
   const todayKey = today.toISOString().slice(0, 10);
 
   let sessionsToday = 0;
-  let activeStudentsToday = new Set<string>();
+  const activeStudentsToday = new Set<string>();
   let totalActualSec = 0;
   let completedSessions = 0;
 

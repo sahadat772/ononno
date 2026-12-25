@@ -103,13 +103,16 @@ export default function AddSubjectModal({ open, classes, onClose, onSuccess }: P
   const [touched, setTouched] = useState<Partial<Record<FieldKey, boolean>>>({})
   const [form, setForm] = useState(emptyForm)
 
-  useEffect(() => {
-    if (!open) return
-    setFormError(null)
-    setFieldErrors({})
-    setTouched({})
-    setLoading(false)
-  }, [open])
+  const [prevOpen, setPrevOpen] = useState(open)
+  if (open !== prevOpen) {
+    setPrevOpen(open)
+    if (open) {
+      setFormError(null)
+      setFieldErrors({})
+      setTouched({})
+      setLoading(false)
+    }
+  }
 
   const liveErrors = useMemo(() => validateForm(form), [form])
 

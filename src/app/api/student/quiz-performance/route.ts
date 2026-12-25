@@ -45,7 +45,7 @@ export async function GET(req: NextRequest) {
   const list = rows ?? [];
   const lessonIds = [...new Set(list.map((r) => r.lesson_id).filter(Boolean))];
 
-  let titleMap = new Map<string, { title: string; title_bn: string | null }>();
+  const titleMap = new Map<string, { title: string; title_bn: string | null }>();
   if (lessonIds.length > 0) {
     const { data: lessons } = await supabase
       .from("curriculum_lessons")

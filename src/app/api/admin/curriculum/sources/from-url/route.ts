@@ -173,7 +173,7 @@ async function fetchPdfBuffer(
       });
     }
 
-    let contentType = (remote.headers.get("content-type") || "").toLowerCase();
+    const contentType = (remote.headers.get("content-type") || "").toLowerCase();
     let ab = await remote.arrayBuffer();
     let buffer = Buffer.from(ab);
 

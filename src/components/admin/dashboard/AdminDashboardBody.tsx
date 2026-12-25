@@ -48,7 +48,7 @@ export default function AdminDashboardBody({
           <h1 className="text-xl font-black text-slate-900 sm:text-2xl">
             {greeting}, {first}! 👋
           </h1>
-          <p className="mt-0.5 text-sm text-slate-500">Here's what's happening with ONONNO today.</p>
+          <p className="mt-0.5 text-sm text-slate-500">Here&apos;s what&apos;s happening with ONONNO today.</p>
         </div>
         <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-700">

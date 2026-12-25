@@ -127,7 +127,10 @@ export default function AdminUsersPage() {
     }
   }, [])
 
-  useEffect(() => { void fetchUsers() }, [fetchUsers])
+  useEffect(() => {
+    const timer = setTimeout(() => { void fetchUsers() }, 0)
+    return () => clearTimeout(timer)
+  }, [fetchUsers])
 
   const openEdit = (u: User) => {
     setSelectedUser(u)

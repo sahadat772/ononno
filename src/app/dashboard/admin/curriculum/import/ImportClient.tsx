@@ -121,8 +121,37 @@ export default function ImportClient({ subjects, classes }: Props) {
 
     useEffect(() => {
         if (!selectedSubjectId || !filterClassId) return
-        void fetchPdfs()
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        let cancelled = false
+        const run = async () => {
+            if (!cancelled) {
+                setLoadingPdfs(true)
+                setError(null)
+            }
+            try {
+                const res = await fetch(
+                    `/api/admin/curriculum/pdf-sources?class_id=${filterClassId}&subject_id=${selectedSubjectId}`,
+                )
+                if (!res.ok) throw new Error('PDFs load করা যায়নি')
+                const data = await res.json()
+                const sources = Array.isArray(data) ? data : data?.sources ?? []
+                if (cancelled) return
+                setPdfSources(sources)
+                if (sources.length === 0) {
+                    setError('এই subject-এর জন্য কোনো PDF উপলব্ধ নেই। Catalog refresh / storage check করো।')
+                }
+            } catch (err) {
+                if (cancelled) return
+                console.error(err)
+                setError(err instanceof Error ? err.message : 'PDFs load করা যায়নি')
+            } finally {
+                if (!cancelled) setLoadingPdfs(false)
+            }
+        }
+        const timer = setTimeout(() => { void run() }, 0)
+        return () => {
+            cancelled = true
+            clearTimeout(timer)
+        }
     }, [selectedSubjectId, filterClassId])
 
     const filteredSubjects = useMemo(() => {

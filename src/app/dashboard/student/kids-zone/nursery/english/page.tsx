@@ -152,17 +152,22 @@ export default function NurseryEnglishPage() {
 
   useEffect(() => {
     let cancelled = false
-    void loadProgress()
+    const timer = setTimeout(() => {
+      if (!cancelled) void loadProgress()
+    }, 0)
     const onFocus = () => {
       if (!cancelled) void loadProgress()
     }
-    window.addEventListener('focus', onFocus)
-    document.addEventListener('visibilitychange', () => {
+    const onVisibility = () => {
       if (document.visibilityState === 'visible') onFocus()
-    })
+    }
+    window.addEventListener('focus', onFocus)
+    document.addEventListener('visibilitychange', onVisibility)
     return () => {
       cancelled = true
+      clearTimeout(timer)
       window.removeEventListener('focus', onFocus)
+      document.removeEventListener('visibilitychange', onVisibility)
     }
   }, [loadProgress])
 

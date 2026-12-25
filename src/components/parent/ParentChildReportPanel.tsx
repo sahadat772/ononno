@@ -56,10 +56,16 @@ export default function ParentChildReportPanel({
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
-    let cancelled = false
+  const queryKey = `${childId}:${period}`
+  const [prevQueryKey, setPrevQueryKey] = useState(queryKey)
+  if (prevQueryKey !== queryKey) {
+    setPrevQueryKey(queryKey)
     setLoading(true)
     setError(null)
+  }
+
+  useEffect(() => {
+    let cancelled = false
     fetch(`/api/parent/child-report?childId=${encodeURIComponent(childId)}&period=${period}`, {
       cache: 'no-store',
     })

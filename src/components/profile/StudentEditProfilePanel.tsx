@@ -68,23 +68,26 @@ export default function StudentEditProfilePanel({
     school_name: studentExtra?.school_name || '',
   })
 
-  useEffect(() => {
-    if (!open) return
-    setForm({
-      full_name: profile?.full_name || '',
-      phone: profile?.phone || '',
-      bio: profile?.bio || '',
-      address: profile?.address || '',
-      date_of_birth: profile?.date_of_birth || '',
-      class_level: studentExtra?.class_level || '',
-      gender: studentExtra?.gender || '',
-      school_name: studentExtra?.school_name || '',
-    })
-    setAvatarUrl(profile?.avatar_url || '')
-    setError('')
-    setSuccess('')
-    setTab('photo')
-  }, [open, profile, studentExtra])
+  const [prevOpen, setPrevOpen] = useState(open)
+  if (open !== prevOpen) {
+    setPrevOpen(open)
+    if (open) {
+      setForm({
+        full_name: profile?.full_name || '',
+        phone: profile?.phone || '',
+        bio: profile?.bio || '',
+        address: profile?.address || '',
+        date_of_birth: profile?.date_of_birth || '',
+        class_level: studentExtra?.class_level || '',
+        gender: studentExtra?.gender || '',
+        school_name: studentExtra?.school_name || '',
+      })
+      setAvatarUrl(profile?.avatar_url || '')
+      setError('')
+      setSuccess('')
+      setTab('photo')
+    }
+  }
 
   if (!open) return null
 

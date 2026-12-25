@@ -40,9 +40,11 @@ export default function PWAInstallBanner() {
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 
     if (isIOS) {
-      setIosHint(true)
-      setVisible(true)
-      return
+      const timer = setTimeout(() => {
+        setIosHint(true)
+        setVisible(true)
+      }, 0)
+      return () => clearTimeout(timer)
     }
 
     const onBip = (e: Event) => {

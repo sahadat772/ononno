@@ -142,7 +142,9 @@ export default function ChapterLessonsPage() {
   const chapterComplete = pct >= 100 && lessons.length > 0
 
   useEffect(() => {
-    if (forceExam && chapterComplete) setExamOpen(true)
+    if (!forceExam || !chapterComplete) return
+    const timer = setTimeout(() => setExamOpen(true), 0)
+    return () => clearTimeout(timer)
   }, [forceExam, chapterComplete])
 
   const startChapterExam = async () => {

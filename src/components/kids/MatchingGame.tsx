@@ -85,13 +85,15 @@ export function MatchingGame({
   const [finished, setFinished] = useState(false)
   const [wrongFlash, setWrongFlash] = useState(false)
 
-  useEffect(() => {
+  const [prevExId, setPrevExId] = useState(currentEx.id)
+  if (prevExId !== currentEx.id) {
+    setPrevExId(currentEx.id)
     setLeftSel(null)
     setMatched({})
     setWrongPair(null)
     setFinished(false)
     setWrongFlash(false)
-  }, [currentEx.id])
+  }
 
   function onLeft(left: string) {
     if (matched[left] || finished) return

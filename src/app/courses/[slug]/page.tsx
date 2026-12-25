@@ -1,14 +1,16 @@
 import Link from 'next/link'
-import Image from 'next/image'
 import { notFound } from 'next/navigation'
-import { BookOpen, ChevronLeft, Search, Users } from 'lucide-react'
+import { ArrowRight, BookOpen, Check, ChevronLeft } from 'lucide-react'
+import PublicHeader from '@/components/shared/PublicHeader'
+import ResilientPhoto from '@/components/shared/ResilientPhoto'
 import SiteFooter from '@/components/shared/SiteFooter'
+import CourseCurriculum from '@/components/marketing/CourseCurriculum'
 import {
   getAllCourseSlugs,
   getCourseBySlug,
+  getCourseImage,
   getRelatedCourses,
 } from '@/lib/courses-catalog'
-import CourseCurriculum from '@/components/marketing/CourseCurriculum'
 
 export function generateStaticParams() {
   return getAllCourseSlugs().map((slug) => ({ slug }))
@@ -21,9 +23,9 @@ export async function generateMetadata({
 }) {
   const { slug } = await params
   const course = getCourseBySlug(slug)
-  if (!course) return { title: 'Course | অনন্য' }
+  if (!course) return { title: 'কোর্স | অনন্য' }
   return {
-    title: `${course.titleBn} | অনন্য ONONNO`,
+    title: `${course.titleBn} | অনন্য`,
     description: course.summary,
   }
 }
@@ -38,218 +40,254 @@ export default async function CourseDetailPage({
   if (!course) notFound()
 
   const related = getRelatedCourses(slug)
-  const totalLessons = course.chapters.reduce((n, ch) => n + ch.lessons.length, 0)
+  const totalCatalogLessons = course.chapters.reduce((n, ch) => n + ch.lessons.length, 0)
+  const photo = getCourseImage(course.slug)
 
   return (
-    <main className="min-h-screen bg-white text-slate-800">
-      <header className="sticky top-0 z-50 border-b border-slate-200 bg-white">
-        <div className="mx-auto flex h-[4.25rem] max-w-7xl items-center gap-3 px-3 sm:px-6">
-          <Link href="/" className="flex shrink-0 items-center gap-2">
-            <Image src="/icons/logo-icon.png" alt="অনন্য" width={40} height={40} className="rounded-lg" />
-            <div className="hidden min-[400px]:block">
-              <p className="text-base font-black leading-none tracking-tight text-slate-900">
-                অনন্য <span className="text-pink-500">ONONNO</span>
-              </p>
-              <p className="text-[9px] font-semibold uppercase tracking-wide text-slate-400">
-                Learn anything, online or offline
-              </p>
-            </div>
-          </Link>
+    <div className="min-h-screen bg-[#F7F9F8] text-slate-900">
+      <PublicHeader />
 
-          <div className="mx-auto hidden max-w-md flex-1 items-stretch overflow-hidden rounded-md border border-slate-200 lg:flex">
-            <span className="flex w-full items-center px-3 text-sm text-slate-400">Search for anything</span>
-            <span className="grid w-12 place-items-center bg-pink-500 text-white">
-              <Search className="h-4 w-4" />
-            </span>
-          </div>
-
-          <div className="ml-auto flex items-center gap-2">
-            <a href="/login" className="inline-flex items-center gap-1 rounded-md px-2.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-              <Users className="hidden h-4 w-4 sm:block" /> Login
-            </a>
-            <a
-              href="/register"
-              className="rounded-md bg-pink-500 px-3 py-2 text-sm font-bold text-white hover:bg-pink-600 sm:px-4"
+      <main>
+        {/* Top Course Overview Band */}
+        <section className="border-b border-slate-200/80 bg-white">
+          <div className="mx-auto max-w-6xl px-4 pb-12 pt-8 sm:px-6 sm:pb-16 sm:pt-10 lg:px-8">
+            <Link
+              href="/courses"
+              className="inline-flex min-h-9 items-center gap-1 text-sm font-medium text-slate-600 transition-colors hover:text-emerald-700"
             >
-              Register
-            </a>
-          </div>
-        </div>
-      </header>
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              সব কোর্স
+            </Link>
 
-      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
-        <Link
-          href="/#popular"
-          className="mb-6 inline-flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-pink-600"
-        >
-          <ChevronLeft className="h-4 w-4" /> সব কোর্স
-        </Link>
-
-        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <h1 className="text-2xl font-semibold text-slate-900 sm:text-3xl">{course.titleBn}</h1>
-          <a
-            href="/register"
-            className="inline-flex shrink-0 items-center justify-center rounded-sm bg-green-600 px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-green-700"
-          >
-            Buy This Course »
-          </a>
-        </div>
-
-        <div className="mb-10 grid gap-8 lg:grid-cols-[280px_1fr]">
-          <div className="overflow-hidden rounded-sm border-2 border-violet-300 bg-white shadow-sm">
-            <div className={`px-3 py-2 text-center text-sm font-bold text-white ${course.badgeColor}`}>
-              {course.badge}
-            </div>
-            <div className="flex h-48 items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100 text-7xl">
-              {course.emoji}
-            </div>
-            <div className="border-t border-slate-100 p-3 text-center text-xs font-semibold text-slate-600">
-              {course.shortTitle}
-            </div>
-          </div>
-
-          <div>
-            <h2 className="text-xl font-semibold text-blue-700 sm:text-2xl">
-              {course.shortTitle}{' '}
-              <span className="font-normal text-blue-600">({course.titleBn})</span>
-            </h2>
-            <p className="mt-2 text-sm font-semibold text-slate-700">Lesson : {course.lessonsCount}</p>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600">{course.summary}</p>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600">
-              অনন্য-এর এই কোর্সটি NCTB ও কিডস লার্নিং ফ্লো অনুসারে সাজানো। Published লেসন, কুইজ ও
-              progress — যাতে শিক্ষার্থী নিরাপদে নিজের গতিতে শিখতে পারে।
-            </p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              <a href="/register" className="rounded-sm bg-pink-500 px-4 py-2 text-sm font-bold text-white hover:bg-pink-600">
-                Register & Start
-              </a>
-              <a href="/login" className="rounded-sm border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50">
-                Login
-              </a>
-            </div>
-          </div>
-        </div>
-
-        <div className="grid gap-8 lg:grid-cols-[1fr_300px]">
-          <div className="space-y-8">
-            <section className="rounded-sm border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-              <h3 className="text-lg font-semibold text-blue-700">Course Description:</h3>
-              <h4 className="mt-2 text-base font-bold text-slate-900">
-                {course.titleEn} ({course.titleBn})
-              </h4>
-              <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-700">
-                {course.description.map((p) => (
-                  <p key={p.slice(0, 24)}>{p}</p>
-                ))}
-              </div>
-
-              <div className="mt-6 border-t border-slate-100 pt-5">
-                <h4 className="font-bold text-slate-900">এই কোর্সের বৈশিষ্ট্য</h4>
-                <ul className="mt-2 space-y-1.5 text-sm text-slate-700">
-                  <li>
-                    <span className="font-semibold">ধরন:</span> {course.type}
-                  </li>
-                  <li>
-                    <span className="font-semibold">সংস্করণ:</span> {course.language}
-                  </li>
-                  <li>
-                    <span className="font-semibold">মোট অধ্যায়:</span> {course.chapters.length}
-                  </li>
-                  <li>
-                    <span className="font-semibold">মোট লেসন:</span> {totalLessons} (ক্যাটালগ)
-                  </li>
-                </ul>
-              </div>
-
-              <div className="mt-6 border-t border-slate-100 pt-5">
-                <h4 className="font-bold text-slate-900">এই কোর্সটি কেন আপনার জন্য?</h4>
-                <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-slate-700">
-                  {course.features.map((f) => (
-                    <li key={f}>{f}</li>
-                  ))}
-                </ol>
-              </div>
-            </section>
-
-            <section className="rounded-sm border border-slate-200 bg-white shadow-sm">
-              <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-3">
-                <h3 className="flex items-center gap-2 text-sm font-bold text-slate-800">
-                  <BookOpen className="h-4 w-4 text-pink-500" />
-                  পাঠ্যক্রম{' '}
-                  <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-600">
-                    {totalLessons} Lessons
+            <div className="mt-6 grid items-stretch gap-8 lg:grid-cols-12 lg:gap-12">
+              <div className="flex flex-col justify-center lg:col-span-7">
+                <p className="text-xs font-medium text-slate-500">
+                  <span>{course.badge}</span>
+                  <span aria-hidden="true" className="mx-2 text-slate-300">
+                    ·
                   </span>
-                </h3>
+                  <span className="tabular-nums">{course.lessonsCount}টি পাঠ</span>
+                  <span aria-hidden="true" className="mx-2 text-slate-300">
+                    ·
+                  </span>
+                  <span className="tabular-nums">{course.enrolled} শিক্ষার্থী</span>
+                </p>
+
+                <h1
+                  className="mt-3 text-balance font-semibold leading-tight tracking-tight text-slate-900"
+                  style={{
+                    fontFamily: '"Noto Serif Bengali", Georgia, serif',
+                    fontSize: 'clamp(1.875rem, 3.4vw, 2.75rem)',
+                  }}
+                >
+                  {course.titleBn}
+                </h1>
+
+                <p className="mt-4 max-w-[60ch] text-base leading-relaxed text-slate-600">
+                  {course.summary}
+                </p>
+
+                <div className="mt-8 flex flex-wrap items-center gap-5">
+                  <a
+                    href="/register"
+                    className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg bg-emerald-700 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800"
+                  >
+                    কোর্সটি শুরু করুন
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                  <a
+                    href="/login"
+                    className="inline-flex min-h-11 items-center whitespace-nowrap text-sm font-semibold text-slate-700 underline decoration-slate-300 underline-offset-4 transition-colors hover:text-emerald-700 hover:decoration-emerald-700"
+                  >
+                    ইতোমধ্যে অ্যাকাউন্ট আছে? লগইন
+                  </a>
+                </div>
               </div>
-              <CourseCurriculum chapters={course.chapters} />
-            </section>
+
+              <div className="lg:col-span-5">
+                <div className="h-full overflow-hidden rounded-xl border border-slate-200/80 bg-stone-100">
+                  <ResilientPhoto
+                    src={photo}
+                    alt={course.titleBn}
+                    fallbackTitle={course.titleBn}
+                    className="aspect-[4/3] h-full w-full object-cover object-center lg:aspect-auto"
+                  />
+                </div>
+              </div>
+            </div>
           </div>
+        </section>
 
-          <aside className="space-y-5">
-            <div className="rounded-sm border border-slate-200 bg-white p-4 shadow-sm">
-              <h3 className="mb-3 text-center text-sm font-semibold text-blue-700">Course Prerequisite</h3>
-              <ul className="space-y-2 text-sm text-slate-700">
-                {course.prerequisites.map((p) => (
-                  <li key={p} className="flex gap-2">
-                    <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-pink-500" />
-                    {p}
-                  </li>
-                ))}
-              </ul>
+        {/* Details & Curriculum Body */}
+        <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+          <div className="grid gap-8 lg:grid-cols-[1fr_320px] lg:gap-10">
+            <div className="space-y-8">
+              <article className="rounded-xl border border-slate-200/90 bg-white p-6 sm:p-8">
+                <h2
+                  className="text-xl font-semibold text-slate-900 sm:text-2xl"
+                  style={{ fontFamily: '"Noto Serif Bengali", Georgia, serif' }}
+                >
+                  কোর্সের বিবরণ
+                </h2>
+                <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-600 sm:text-base">
+                  {course.description.map((paragraph) => (
+                    <p key={paragraph.slice(0, 28)}>{paragraph}</p>
+                  ))}
+                </div>
+
+                <div className="mt-8 border-t border-slate-200/80 pt-6">
+                  <h3
+                    className="text-lg font-semibold text-slate-900"
+                    style={{ fontFamily: '"Noto Serif Bengali", Georgia, serif' }}
+                  >
+                    এই কোর্সে যা যা থাকছে
+                  </h3>
+                  <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                    {course.features.map((feature) => (
+                      <li key={feature} className="flex items-start gap-2.5 text-sm text-slate-700">
+                        <Check
+                          className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700"
+                          aria-hidden="true"
+                        />
+                        <span>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </article>
+
+              <section className="overflow-hidden rounded-xl border border-slate-200/90 bg-white">
+                <div className="flex items-center justify-between gap-4 border-b border-slate-200/80 bg-[#F4F7F5] px-5 py-4">
+                  <h2
+                    className="flex items-center gap-2 text-lg font-semibold text-slate-900"
+                    style={{ fontFamily: '"Noto Serif Bengali", Georgia, serif' }}
+                  >
+                    <BookOpen className="h-4.5 w-4.5 text-emerald-700" aria-hidden="true" />
+                    পাঠ্যক্রম
+                  </h2>
+                  <span className="text-xs font-medium text-slate-600 tabular-nums">
+                    নমুনা পাঠ: {totalCatalogLessons}টি
+                  </span>
+                </div>
+                <CourseCurriculum chapters={course.chapters} />
+              </section>
             </div>
 
-            <div className="rounded-sm border border-slate-200 bg-white p-4 shadow-sm">
-              <h3 className="mb-3 text-center text-sm font-semibold text-blue-700">Course Information</h3>
-              <dl className="space-y-2 text-sm text-slate-700">
-                <div className="flex justify-between gap-2 border-b border-slate-50 pb-2">
-                  <dt className="text-slate-500">Total Lesson</dt>
-                  <dd className="font-semibold">{course.lessonsCount}</dd>
-                </div>
-                <div className="flex justify-between gap-2 border-b border-slate-50 pb-2">
-                  <dt className="text-slate-500">Total Attended</dt>
-                  <dd className="font-semibold">{course.enrolled}</dd>
-                </div>
-                <div className="flex justify-between gap-2 border-b border-slate-50 pb-2">
-                  <dt className="text-slate-500">Is Certificate Available</dt>
-                  <dd className="font-semibold">{course.certificate ? 'Yes' : 'No'}</dd>
-                </div>
-                <div className="flex justify-between gap-2">
-                  <dt className="text-slate-500">Language</dt>
-                  <dd className="font-semibold">{course.language}</dd>
-                </div>
-              </dl>
-            </div>
+            <aside className="space-y-6">
+              <div className="rounded-xl border border-slate-200/90 bg-white p-6">
+                <h2
+                  className="text-base font-semibold text-slate-900"
+                  style={{ fontFamily: '"Noto Serif Bengali", Georgia, serif' }}
+                >
+                  কোর্সের তথ্য
+                </h2>
+                <dl className="mt-4 divide-y divide-slate-100 text-sm">
+                  <div className="flex items-center justify-between gap-3 py-2.5">
+                    <dt className="text-slate-500">ধরন</dt>
+                    <dd className="text-right font-medium text-slate-900">{course.type}</dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-3 py-2.5">
+                    <dt className="text-slate-500">মোট পাঠ</dt>
+                    <dd className="font-semibold text-slate-900 tabular-nums">
+                      {course.lessonsCount}টি
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-3 py-2.5">
+                    <dt className="text-slate-500">শিক্ষার্থী</dt>
+                    <dd className="font-semibold text-slate-900 tabular-nums">
+                      {course.enrolled}
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-3 py-2.5">
+                    <dt className="text-slate-500">ভাষা</dt>
+                    <dd className="font-medium text-slate-900">{course.language}</dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-3 pt-2.5">
+                    <dt className="text-slate-500">সার্টিফিকেট</dt>
+                    <dd className="font-medium text-slate-900">
+                      {course.certificate ? 'উপলব্ধ' : 'নেই'}
+                    </dd>
+                  </div>
+                </dl>
 
-            <a
-              href="/register"
-              className="flex w-full items-center justify-center rounded-sm bg-green-600 py-3 text-sm font-bold text-white hover:bg-green-700"
-            >
-              Buy This Course »
-            </a>
+                <a
+                  href="/register"
+                  className="mt-6 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-emerald-800"
+                >
+                  এখনই শুরু করুন
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+                <Link
+                  href="/free-access"
+                  className="mt-3 block text-center text-xs font-medium text-slate-600 underline decoration-slate-300 underline-offset-4 transition-colors hover:text-emerald-700"
+                >
+                  অসচ্ছল? বিনামূল্যে অ্যাক্সেসের আবেদন করুন
+                </Link>
+              </div>
 
-            {related.length > 0 && (
-              <div className="overflow-hidden rounded-sm border border-slate-200 shadow-sm">
-                <div className="bg-sky-500 px-4 py-2.5 text-center text-sm font-bold text-white">Related Courses</div>
-                <ul className="divide-y divide-slate-100 bg-white">
-                  {related.map((r) => (
-                    <li key={r.slug}>
-                      <Link
-                        href={`/courses/${r.slug}`}
-                        className="flex items-center gap-3 px-3 py-3 transition hover:bg-slate-50"
-                      >
-                        <span className="grid size-12 shrink-0 place-items-center rounded bg-slate-100 text-2xl">{r.emoji}</span>
-                        <span className="text-sm font-semibold text-slate-800">{r.titleBn}</span>
-                      </Link>
+              <div className="rounded-xl border border-slate-200/90 bg-white p-6">
+                <h2
+                  className="text-base font-semibold text-slate-900"
+                  style={{ fontFamily: '"Noto Serif Bengali", Georgia, serif' }}
+                >
+                  কার জন্য উপযোগী
+                </h2>
+                <ul className="mt-4 space-y-2.5 text-sm text-slate-700">
+                  {course.prerequisites.map((item) => (
+                    <li key={item} className="flex items-start gap-2.5">
+                      <Check
+                        className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700"
+                        aria-hidden="true"
+                      />
+                      <span>{item}</span>
                     </li>
                   ))}
                 </ul>
               </div>
-            )}
-          </aside>
-        </div>
-      </div>
+
+              {related.length > 0 && (
+                <div className="rounded-xl border border-slate-200/90 bg-white p-6">
+                  <h2
+                    className="text-base font-semibold text-slate-900"
+                    style={{ fontFamily: '"Noto Serif Bengali", Georgia, serif' }}
+                  >
+                    সংশ্লিষ্ট কোর্সসমূহ
+                  </h2>
+                  <ul className="mt-4 divide-y divide-slate-100">
+                    {related.map((item) => (
+                      <li key={item.slug} className="py-3 first:pt-0 last:pb-0">
+                        <Link
+                          href={`/courses/${item.slug}`}
+                          className="group flex items-center gap-3"
+                        >
+                          <div className="h-14 w-16 shrink-0 overflow-hidden rounded-lg border border-slate-200/80 bg-stone-100">
+                            <ResilientPhoto
+                              src={getCourseImage(item.slug)}
+                              alt={item.titleBn}
+                              fallbackTitle={item.shortTitle}
+                              className="h-full w-full object-cover"
+                            />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold text-slate-900 transition-colors group-hover:text-emerald-700">
+                              {item.titleBn}
+                            </p>
+                            <p className="mt-0.5 text-xs text-slate-500 tabular-nums">
+                              {item.badge} · {item.lessonsCount}টি পাঠ
+                            </p>
+                          </div>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </aside>
+          </div>
+        </section>
+      </main>
 
       <SiteFooter />
-    </main>
+    </div>
   )
 }

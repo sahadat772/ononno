@@ -43,9 +43,14 @@ export default function ReportCardCard() {
   const [data, setData] = useState<ReportData | null>(null)
   const [loading, setLoading] = useState(true)
 
+  const [prevPeriod, setPrevPeriod] = useState(period)
+  if (prevPeriod !== period) {
+    setPrevPeriod(period)
+    setLoading(true)
+  }
+
   useEffect(() => {
     let cancelled = false
-    setLoading(true)
     fetch(`/api/student/report-card?period=${period}`, { cache: 'no-store' })
       .then((r) => r.json())
       .then((d) => {

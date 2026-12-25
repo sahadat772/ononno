@@ -17,6 +17,14 @@ export const metadata: Metadata = {
         title: 'অনন্য — AI Learning Platform',
         description: 'বাংলাদেশের স্মার্ট শিক্ষা প্ল্যাটফর্ম',
         type: 'website',
+        images: [
+            {
+                url: '/images/hero-cover-child.jpg',
+                width: 1200,
+                height: 675,
+                alt: 'অনন্য — স্কুল যাবে ঘরে',
+            },
+        ],
     },
 }
 

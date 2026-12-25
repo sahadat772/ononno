@@ -83,12 +83,14 @@ function WordBuilderGame({
     const [wrong, setWrong] = useState(false)
     const [done, setDone] = useState(false)
 
-    useEffect(() => {
+    const [prevExKey, setPrevExKey] = useState(currentEx.id)
+    if (prevExKey !== currentEx.id) {
+        setPrevExKey(currentEx.id)
         setBuilt([])
         setPool(tiles)
         setWrong(false)
         setDone(false)
-    }, [currentEx.id, tiles])
+    }
 
     function pick(letter: string, idx: number) {
         if (done) return
@@ -201,8 +203,13 @@ export default function LessonEngine({ lesson }: { lesson: LessonConfig }) {
         return () => clearTimeout(timer)
     }, [exIdx, currentEx, speak, voiceLang, isResult])
 
-    useEffect(() => {
+    const [prevExIdx, setPrevExIdx] = useState(exIdx)
+    if (prevExIdx !== exIdx) {
+        setPrevExIdx(exIdx)
         setVoiceResult('idle')
+    }
+
+    useEffect(() => {
         voiceHandled.current = false
         resetTranscript()
     }, [exIdx, resetTranscript])
@@ -213,20 +220,23 @@ export default function LessonEngine({ lesson }: { lesson: LessonConfig }) {
         voiceHandled.current = true
         const expected = currentEx.content
         const correct = matchSpokenToExpected(transcript, expected)
-        if (correct) {
-            setVoiceResult('correct')
-            setXp((x) => x + 10)
-            celebrate()
-            setTimeout(() => nextEx(), 1400)
-        } else {
-            setVoiceResult('wrong')
-            setHearts((h) => Math.max(0, h - 1))
-            setTimeout(() => {
-                setVoiceResult('idle')
-                voiceHandled.current = false
-                resetTranscript()
-            }, 1800)
-        }
+        const timer = setTimeout(() => {
+            if (correct) {
+                setVoiceResult('correct')
+                setXp((x) => x + 10)
+                celebrate()
+                setTimeout(() => nextEx(), 1400)
+            } else {
+                setVoiceResult('wrong')
+                setHearts((h) => Math.max(0, h - 1))
+                setTimeout(() => {
+                    setVoiceResult('idle')
+                    voiceHandled.current = false
+                    resetTranscript()
+                }, 1800)
+            }
+        }, 0)
+        return () => clearTimeout(timer)
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [transcript, isListening])
 

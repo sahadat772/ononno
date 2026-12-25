@@ -24,9 +24,9 @@ export default function PushPermission({
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
     const standalone =
       window.matchMedia('(display-mode: standalone)').matches ||
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (navigator as any).standalone === true
-    setIosHint(isIOS && !standalone)
+      (navigator as Navigator & { standalone?: boolean }).standalone === true
+    const timer = setTimeout(() => setIosHint(isIOS && !standalone), 0)
+    return () => clearTimeout(timer)
   }, [])
 
   const copy =

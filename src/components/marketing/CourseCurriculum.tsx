@@ -18,66 +18,82 @@ export default function CourseCurriculum({ chapters }: { chapters: CourseChapter
 
   return (
     <div>
-      <div className="flex gap-2 border-b border-slate-100 px-4 py-2">
-        <button
-          type="button"
-          onClick={expandAll}
-          className="rounded-sm bg-sky-500 px-3 py-1 text-xs font-bold text-white hover:bg-sky-600"
-        >
-          + Show All
-        </button>
-        <button
-          type="button"
-          onClick={collapseAll}
-          className="rounded-sm bg-slate-400 px-3 py-1 text-xs font-bold text-white hover:bg-slate-500"
-        >
-          − Close All
-        </button>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 px-5 py-3">
+        <p className="text-xs text-slate-500 tabular-nums">
+          মোট {chapters.length}টি অধ্যায়
+        </p>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={expandAll}
+            className="min-h-9 rounded-md border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:border-emerald-600/40 hover:text-emerald-700"
+          >
+            সব খুলুন
+          </button>
+          <button
+            type="button"
+            onClick={collapseAll}
+            className="min-h-9 rounded-md border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-50"
+          >
+            সব বন্ধ করুন
+          </button>
+        </div>
       </div>
 
-      <ul className="divide-y divide-slate-100">
-        {chapters.map((ch) => {
+      <ul className="divide-y divide-slate-200/80">
+        {chapters.map((ch, chapterIdx) => {
           const isOpen = open[ch.id]
           return (
             <li key={ch.id}>
               <button
                 type="button"
                 onClick={() => setOpen((o) => ({ ...o, [ch.id]: !o[ch.id] }))}
-                className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left hover:bg-slate-50"
+                aria-expanded={isOpen}
+                className="flex min-h-13 w-full items-center justify-between gap-3 px-5 py-3.5 text-left transition-colors hover:bg-slate-50"
               >
-                <span className="text-sm font-bold text-slate-800">
-                  {ch.title}{' '}
-                  <span className="ml-1 rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
-                    {ch.lessons.length} Lessons
+                <span className="flex min-w-0 items-baseline gap-2.5">
+                  <span className="font-mono text-xs font-medium text-emerald-700 tabular-nums">
+                    {String(chapterIdx + 1).padStart(2, '0')}.
+                  </span>
+                  <span className="truncate text-sm font-semibold text-slate-900">
+                    {ch.title}
+                  </span>
+                  <span className="shrink-0 text-xs text-slate-500 tabular-nums">
+                    · {ch.lessons.length}টি পাঠ
                   </span>
                 </span>
                 <ChevronDown
-                  className={`h-4 w-4 shrink-0 text-slate-400 transition ${isOpen ? 'rotate-180' : ''}`}
+                  className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 ${
+                    isOpen ? 'rotate-180 text-emerald-700' : ''
+                  }`}
+                  aria-hidden="true"
                 />
               </button>
               {isOpen && (
-                <ul className="border-t border-slate-50 bg-slate-50/50">
+                <ul className="border-t border-slate-100 bg-[#F7F9F8]">
                   {ch.lessons.map((lesson, idx) => (
                     <li
                       key={lesson.id}
-                      className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-2.5 last:border-0"
+                      className="flex items-center justify-between gap-3 border-b border-slate-200/60 px-5 py-3 last:border-0"
                     >
-                      <span className="flex items-center gap-2 text-sm text-slate-700">
-                        <span className="text-xs font-semibold text-slate-400">
+                      <span className="flex min-w-0 items-center gap-2.5 text-sm text-slate-700">
+                        <span className="w-5 shrink-0 font-mono text-xs text-slate-400 tabular-nums">
                           {idx + 1}.
                         </span>
-                        {lesson.title}
+                        <span className="truncate">{lesson.title}</span>
                       </span>
                       {lesson.sample ? (
                         <a
                           href="/register"
-                          className="inline-flex items-center gap-1 rounded-sm bg-pink-500 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-pink-600"
+                          className="inline-flex min-h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-emerald-700 px-3 text-xs font-semibold text-white transition-colors hover:bg-emerald-800"
                         >
-                          <Eye className="h-3 w-3" /> নমুনা দেখুন
+                          <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                          নমুনা দেখুন
                         </a>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded-sm bg-slate-200 px-2.5 py-1 text-[11px] font-bold text-slate-500">
-                          <Lock className="h-3 w-3" /> লক
+                        <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs font-medium text-slate-500">
+                          <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                          সদস্যদের জন্য
                         </span>
                       )}
                     </li>

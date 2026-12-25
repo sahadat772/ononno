@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import LessonEngine from '@/components/kids/LessonEngine'
 import { mathExtraLessons } from '../../[lessonId]/extra-lessons'
@@ -21,12 +22,12 @@ export default function MathTensLessonPage() {
           <div className="mb-4 text-6xl">😕</div>
           <p className="mb-2 text-lg font-bold">এই সংখ্যা পাঠ নেই</p>
           <p className="mb-6 text-sm text-gray-400">ID: {lessonId}</p>
-          <a
+          <Link
             href="/dashboard/student/kids-zone/nursery/math"
             className="inline-flex min-h-12 items-center justify-center rounded-2xl bg-amber-500 px-6 font-bold text-white"
           >
             ← গণিত তালিকায় ফিরে যাও
-          </a>
+          </Link>
         </div>
       </div>
     )

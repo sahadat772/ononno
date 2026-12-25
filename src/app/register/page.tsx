@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import AuthAdventurePanel from '@/components/auth/AuthAdventurePanel'
@@ -11,20 +10,26 @@ import { Eye, EyeOff, Loader2, Lock, Mail, User } from 'lucide-react'
 type UserRole = 'student' | 'parent' | 'teacher'
 
 const CLASS_OPTIONS = [
-  { value: 'nursery', label: 'Nursery' },
-  { value: 'kg', label: 'KG' },
-  { value: 'class_1', label: 'Class 1' },
-  { value: 'class_2', label: 'Class 2' },
-  { value: 'class_3', label: 'Class 3' },
-  { value: 'class_4', label: 'Class 4' },
-  { value: 'class_5', label: 'Class 5' },
-  { value: 'class_6', label: 'Class 6' },
-  { value: 'class_7', label: 'Class 7' },
-  { value: 'class_8', label: 'Class 8' },
-  { value: 'class_9', label: 'Class 9' },
-  { value: 'class_10', label: 'Class 10' },
-  { value: 'class_11', label: 'Class 11' },
-  { value: 'class_12', label: 'Class 12' },
+  { value: 'nursery', label: 'নার্সারি' },
+  { value: 'kg', label: 'কেজি' },
+  { value: 'class_1', label: 'প্রথম শ্রেণি' },
+  { value: 'class_2', label: 'দ্বিতীয় শ্রেণি' },
+  { value: 'class_3', label: 'তৃতীয় শ্রেণি' },
+  { value: 'class_4', label: 'চতুর্থ শ্রেণি' },
+  { value: 'class_5', label: 'পঞ্চম শ্রেণি' },
+  { value: 'class_6', label: 'ষষ্ঠ শ্রেণি' },
+  { value: 'class_7', label: 'সপ্তম শ্রেণি' },
+  { value: 'class_8', label: 'অষ্টম শ্রেণি' },
+  { value: 'class_9', label: 'নবম শ্রেণি' },
+  { value: 'class_10', label: 'দশম শ্রেণি' },
+  { value: 'class_11', label: 'একাদশ শ্রেণি' },
+  { value: 'class_12', label: 'দ্বাদশ শ্রেণি' },
+]
+
+const ROLE_OPTIONS: { value: UserRole; label: string }[] = [
+  { value: 'student', label: 'শিক্ষার্থী' },
+  { value: 'parent', label: 'অভিভাবক' },
+  { value: 'teacher', label: 'শিক্ষক' },
 ]
 
 /** Public registration — Student / Parent / Teacher only. Admin is invite-only. */
@@ -48,23 +53,23 @@ export default function RegisterPage() {
     setError('')
 
     if (form.full_name.trim().length < 2) {
-      setError('পূর্ণ নাম দিন')
+      setError('অনুগ্রহ করে আপনার পূর্ণ নাম লিখুন।')
       return
     }
     if (!form.email.includes('@')) {
-      setError('সঠিক ইমেইল দিন')
+      setError('অনুগ্রহ করে সঠিক ইমেইল ঠিকানা দিন।')
       return
     }
     if (form.password.length < 6) {
-      setError('পাসওয়ার্ড কমপক্ষে ৬ অক্ষর')
+      setError('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।')
       return
     }
     if (form.password !== form.confirm) {
-      setError('পাসওয়ার্ড মিলছে না')
+      setError('দুটি পাসওয়ার্ড একরকম হয়নি।')
       return
     }
     if (!['student', 'parent', 'teacher'].includes(form.role)) {
-      setError('অবৈধ রোল')
+      setError('অনুগ্রহ করে সঠিক ভূমিকা নির্বাচন করুন।')
       return
     }
 
@@ -85,7 +90,7 @@ export default function RegisterPage() {
       if (signUpError) {
         setError(
           /already|registered|exists/i.test(signUpError.message)
-            ? 'এই ইমেইল দিয়ে আগে অ্যাকাউন্ট আছে — লগইন করুন'
+            ? 'এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা আছে — লগইন করুন।'
             : signUpError.message,
         )
         return
@@ -122,9 +127,9 @@ export default function RegisterPage() {
     } catch (err) {
       const msg = err instanceof Error ? err.message : ''
       if (/Missing Supabase|NEXT_PUBLIC_SUPABASE/i.test(msg)) {
-        setError('সাইট কনফিগ সমস্যা — admin-কে জানান (Supabase env)')
+        setError('সার্ভার কনফিগারেশন অনুপস্থিত — অনুগ্রহ করে অ্যাডমিনের সাথে যোগাযোগ করুন।')
       } else {
-        setError('কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।')
+        setError('একটি সমস্যা হয়েছে। আবার চেষ্টা করুন।')
       }
     } finally {
       setLoading(false)
@@ -132,103 +137,222 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="flex min-h-dvh bg-white text-slate-800">
+    <main className="flex min-h-dvh bg-[#F7F9F8] text-slate-900">
       <div className="flex flex-1 flex-col justify-center px-5 py-10 sm:px-10 lg:order-1 lg:px-14">
-        <div className="mx-auto w-full max-w-md">
-          <div className="mb-6 flex items-center gap-2.5 lg:hidden">
-            <Image src="/icons/logo-icon.png" alt="ONONNO" width={40} height={40} className="rounded-xl" />
-            <div>
-              <p className="text-lg font-black">ONONNO</p>
-              <p className="text-[10px] font-semibold text-slate-500">Learn · Explore · Achieve</p>
-            </div>
+        <div className="mx-auto w-full max-w-md rounded-xl border border-slate-200/90 bg-white p-6 sm:p-8">
+          <div className="mb-6 flex items-center justify-between gap-4">
+            <Link href="/" className="inline-flex items-center gap-2.5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/icons/logo-icon.png"
+                alt="অনন্য"
+                width={32}
+                height={32}
+                referrerPolicy="no-referrer"
+                className="h-8 w-8 rounded-lg object-cover"
+              />
+              <span
+                className="text-lg font-bold tracking-tight text-slate-900"
+                style={{ fontFamily: '"Noto Serif Bengali", Georgia, serif' }}
+              >
+                অনন্য
+              </span>
+            </Link>
+            <Link
+              href="/"
+              className="text-xs font-medium text-slate-500 transition-colors hover:text-emerald-700"
+            >
+              হোমে ফিরুন
+            </Link>
           </div>
 
-          <div className="mb-2 hidden items-center justify-center gap-2 lg:flex">
-            <Image src="/icons/logo-icon.png" alt="" width={36} height={36} className="rounded-xl" />
-            <span className="text-sm font-black text-slate-700">ONONNO</span>
-          </div>
+          <h1
+            className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl"
+            style={{ fontFamily: '"Noto Serif Bengali", Georgia, serif' }}
+          >
+            নতুন অ্যাকাউন্ট তৈরি করুন
+          </h1>
+          <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+            কয়েক মুহূর্তেই নিবন্ধন করে আপনার শ্রেণির রিভিউড পাঠ শুরু করুন।
+          </p>
 
-          <h1 className="text-center text-2xl font-black text-slate-900 sm:text-3xl">Create Your Account</h1>
-          <p className="mt-1 text-center text-sm text-slate-500">Join ONONNO and start your learning adventure!</p>
-
-          <form onSubmit={handleRegister} className="mt-7 space-y-3.5">
+          <form onSubmit={handleRegister} className="mt-6 space-y-4">
             {error && (
-              <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs font-semibold text-rose-700">{error}</div>
+              <div
+                role="alert"
+                className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800"
+              >
+                {error}
+              </div>
             )}
 
-            <label className="block text-xs font-bold text-slate-600">
-              Full Name
+            <label className="block text-sm font-medium text-slate-700">
+              পূর্ণ নাম
               <div className="relative mt-1.5">
-                <User className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
-                <input required value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} placeholder="Enter your full name" className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-3 text-sm outline-none focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-100" />
+                <User
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                  aria-hidden="true"
+                />
+                <input
+                  required
+                  value={form.full_name}
+                  onChange={(e) => setForm({ ...form, full_name: e.target.value })}
+                  placeholder="আপনার পূর্ণ নাম লিখুন"
+                  className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3 text-sm text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-emerald-700"
+                />
               </div>
             </label>
 
-            <label className="block text-xs font-bold text-slate-600">
-              Email
+            <label className="block text-sm font-medium text-slate-700">
+              ইমেইল ঠিকানা
               <div className="relative mt-1.5">
-                <Mail className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
-                <input type="email" required autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@example.com" className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-3 text-sm outline-none focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-100" />
+                <Mail
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                  aria-hidden="true"
+                />
+                <input
+                  type="email"
+                  required
+                  autoComplete="email"
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  placeholder="you@example.com"
+                  className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3 text-sm text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-emerald-700"
+                />
               </div>
             </label>
 
-            <label className="block text-xs font-bold text-slate-600">
-              Password
-              <div className="relative mt-1.5">
-                <Lock className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
-                <input type={showPassword ? 'text' : 'password'} required autoComplete="new-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder="Create a strong password" className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-10 text-sm outline-none focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-100" />
-                <button type="button" onClick={() => setShowPassword((v) => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">{showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}</button>
-              </div>
-            </label>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="block text-sm font-medium text-slate-700">
+                পাসওয়ার্ড
+                <div className="relative mt-1.5">
+                  <Lock
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    autoComplete="new-password"
+                    value={form.password}
+                    onChange={(e) => setForm({ ...form, password: e.target.value })}
+                    placeholder="কমপক্ষে ৬ অক্ষর"
+                    className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-10 pr-9 text-sm text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-emerald-700"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? 'পাসওয়ার্ড লুকান' : 'পাসওয়ার্ড দেখুন'}
+                    className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center text-slate-400 hover:text-slate-700"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </label>
 
-            <label className="block text-xs font-bold text-slate-600">
-              Confirm Password
-              <div className="relative mt-1.5">
-                <Lock className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
-                <input type={showConfirm ? 'text' : 'password'} required autoComplete="new-password" value={form.confirm} onChange={(e) => setForm({ ...form, confirm: e.target.value })} placeholder="Confirm your password" className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-10 text-sm outline-none focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-100" />
-                <button type="button" onClick={() => setShowConfirm((v) => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">{showConfirm ? <EyeOff className="size-4" /> : <Eye className="size-4" />}</button>
-              </div>
-            </label>
+              <label className="block text-sm font-medium text-slate-700">
+                পাসওয়ার্ড নিশ্চিত করুন
+                <div className="relative mt-1.5">
+                  <Lock
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type={showConfirm ? 'text' : 'password'}
+                    required
+                    autoComplete="new-password"
+                    value={form.confirm}
+                    onChange={(e) => setForm({ ...form, confirm: e.target.value })}
+                    placeholder="আবার লিখুন"
+                    className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-10 pr-9 text-sm text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-emerald-700"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirm((v) => !v)}
+                    aria-label={showConfirm ? 'পাসওয়ার্ড লুকান' : 'পাসওয়ার্ড দেখুন'}
+                    className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center text-slate-400 hover:text-slate-700"
+                  >
+                    {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </label>
+            </div>
 
             <fieldset>
-              <legend className="text-xs font-bold text-slate-600">I am a:</legend>
-              <div className="mt-2 flex flex-wrap gap-3">
-                {([{ value: 'student', label: 'Student' }, { value: 'parent', label: 'Parent' }, { value: 'teacher', label: 'Teacher' }] as const).map((r) => (
-                  <label key={r.value} className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold transition ${form.role === r.value ? 'border-emerald-400 bg-emerald-50 text-emerald-800' : 'border-slate-200 bg-white text-slate-600'}`}>
-                    <input type="radio" name="role" value={r.value} checked={form.role === r.value} onChange={() => setForm({ ...form, role: r.value })} className="size-4 text-emerald-600 focus:ring-emerald-500" />
-                    {r.label}
-                  </label>
-                ))}
+              <legend className="text-sm font-medium text-slate-700">আপনার ভূমিকা</legend>
+              <div className="mt-2 grid grid-cols-3 gap-2">
+                {ROLE_OPTIONS.map((r) => {
+                  const active = form.role === r.value
+                  return (
+                    <label
+                      key={r.value}
+                      className={`flex min-h-10 cursor-pointer items-center justify-center rounded-lg border px-2 text-sm font-medium transition-colors ${
+                        active
+                          ? 'border-emerald-700 bg-emerald-50 text-emerald-900'
+                          : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="role"
+                        value={r.value}
+                        checked={active}
+                        onChange={() => setForm({ ...form, role: r.value })}
+                        className="sr-only"
+                      />
+                      {r.label}
+                    </label>
+                  )
+                })}
               </div>
-              <p className="mt-1.5 text-[10px] text-slate-400">Admin accounts are invite-only — public register-এ Admin নেই।</p>
+              <p className="mt-1.5 text-xs text-slate-500">
+                অ্যাডমিন অ্যাকাউন্ট কেবল আমন্ত্রণের মাধ্যমে তৈরি করা হয়।
+              </p>
             </fieldset>
 
             {form.role === 'student' && (
-              <label className="block text-xs font-bold text-slate-600">
-                Class
-                <select value={form.class_level} onChange={(e) => setForm({ ...form, class_level: e.target.value })} className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm outline-none focus:border-emerald-400 focus:bg-white">
+              <label className="block text-sm font-medium text-slate-700">
+                শ্রেণি নির্বাচন করুন
+                <select
+                  value={form.class_level}
+                  onChange={(e) => setForm({ ...form, class_level: e.target.value })}
+                  className="mt-1.5 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none transition-colors focus:border-emerald-700"
+                >
                   {CLASS_OPTIONS.map((c) => (
-                    <option key={c.value} value={c.value}>{c.label}</option>
+                    <option key={c.value} value={c.value}>
+                      {c.label}
+                    </option>
                   ))}
                 </select>
-                <p className="mt-1 text-[10px] text-slate-400">শুধু এই ক্লাস আনলক থাকবে; পাস করলে পরের ক্লাস খুলবে।</p>
+                <p className="mt-1 text-xs text-slate-500">
+                  নির্বাচিত শ্রেণির পাঠ প্রথমে আনলক থাকবে; উত্তীর্ণ হলে পরবর্তী শ্রেণি খুলবে।
+                </p>
               </label>
             )}
 
-            <button type="submit" disabled={loading} className="mt-1 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-600/25 transition hover:bg-emerald-500 disabled:opacity-60">
-              {loading && <Loader2 className="size-4 animate-spin" />}
-              Create Account →
+            <button
+              type="submit"
+              disabled={loading}
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 disabled:opacity-60"
+            >
+              {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+              অ্যাকাউন্ট তৈরি করুন
             </button>
           </form>
 
-          <p className="mt-8 text-center text-sm text-slate-500">
-            Already have an account?{' '}
-            <Link href="/login" className="font-bold text-emerald-600 hover:underline">Login</Link>
+          <p className="mt-7 text-center text-sm text-slate-600">
+            ইতোমধ্যে অ্যাকাউন্ট আছে?{' '}
+            <Link
+              href="/login"
+              className="font-semibold text-emerald-700 hover:underline hover:underline-offset-4"
+            >
+              লগইন করুন
+            </Link>
           </p>
         </div>
       </div>
 
-      <div className="hidden lg:order-2 lg:block lg:w-[42%]">
+      <div className="hidden lg:order-2 lg:block lg:w-[44%]">
         <AuthAdventurePanel variant="register" />
       </div>
     </main>

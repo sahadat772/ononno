@@ -122,6 +122,7 @@ export function useSpeechRecognition(): SpeechRecognitionHook {
   const [confidence, setConfidence] = useState(0)
   const recognitionRef = useRef<{ stop: () => void; abort?: () => void } | null>(null)
   const triedFallbackLang = useRef(false)
+  const startListeningRef = useRef<((lang?: SpeechLang) => void) | null>(null)
 
   useEffect(() => {
     return () => {
@@ -252,7 +253,7 @@ export function useSpeechRecognition(): SpeechRecognitionHook {
           !triedFallbackLang.current
         ) {
           triedFallbackLang.current = true
-          setTimeout(() => startListening('bn-BD'), 200)
+          setTimeout(() => startListeningRef.current?.('bn-BD'), 200)
           return
         }
         const messages: Record<string, string> = {
@@ -281,6 +282,10 @@ export function useSpeechRecognition(): SpeechRecognitionHook {
     },
     [supported],
   )
+
+  useEffect(() => {
+    startListeningRef.current = startListening
+  }, [startListening])
 
   const resetTranscript = useCallback(() => {
     setTranscript('')

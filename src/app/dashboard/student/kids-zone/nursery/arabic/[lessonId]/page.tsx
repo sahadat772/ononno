@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import LessonEngine from '@/components/kids/LessonEngine'
 import { arabicLessonsPart1 } from './lessons-part1'
@@ -18,10 +19,10 @@ export default function ArabicLessonPage() {
                 <div className="text-6xl mb-4">😕</div>
                 <p className="text-white font-bold text-lg mb-2">এই পাঠ এখনো তৈরি হয়নি</p>
                 <p className="text-gray-400 text-sm mb-6">ID: {lessonId}</p>
-                <a href="/dashboard/student/kids-zone/nursery/arabic"
+                <Link href="/dashboard/student/kids-zone/nursery/arabic"
                    className="inline-flex min-h-12 items-center justify-center rounded-2xl bg-emerald-500 px-6 font-bold text-white">
                     ← আরবি তালিকায় ফিরে যাও
-                </a>
+                </Link>
             </div>
         </div>
     )

@@ -59,13 +59,14 @@ export default function ParentTrustPanel() {
   const [goalSaved, setGoalSaved] = useState(false)
 
   useEffect(() => {
-    setGoals(loadGoals())
+    const timer = setTimeout(() => setGoals(loadGoals()), 0)
     fetch('/api/parent/insights', { cache: 'no-store' })
       .then((r) => r.json())
       .then((d) => {
         if (Array.isArray(d.children)) setChildren(d.children)
       })
       .catch(() => {})
+    return () => clearTimeout(timer)
   }, [])
 
   const updateGoal = useCallback(

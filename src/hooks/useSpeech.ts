@@ -379,6 +379,10 @@ export function useSpeech() {
     audio.load()
   }, [])
 
+  const speakViaApiTtsRef = useRef<
+    ((speakText: string, lang: SpeechLang, attempt?: number) => Promise<void>) | null
+  >(null)
+
   const speakViaApiTts = useCallback(
     async (speakText: string, lang: SpeechLang, attempt = 1) => {
       const ttsLang = lang === 'ar-SA' ? 'ar' : lang === 'en-US' ? 'en' : 'bn'
@@ -427,7 +431,7 @@ export function useSpeech() {
           // one automatic retry after short delay
           setTimeout(() => {
             if (myGen !== genRef.current) return
-            void speakViaApiTts(speakText, lang, attempt + 1)
+            void speakViaApiTtsRef.current?.(speakText, lang, attempt + 1)
           }, 400)
           return
         }
@@ -441,6 +445,10 @@ export function useSpeech() {
     },
     [playBlobUrl],
   )
+
+  useEffect(() => {
+    speakViaApiTtsRef.current = speakViaApiTts
+  }, [speakViaApiTts])
 
   const speak = useCallback(
     (text: string, lang: SpeechLang = 'bn-BD') => {

@@ -114,37 +114,42 @@ export default function StudySessionTimer({ sessionId: propSessionId, compact }:
   }, [callAction, sessionId])
 
   useEffect(() => {
-    const stored = readActiveStudySession()
-    const id = propSessionId || stored?.sessionId || null
-    if (!id) {
-      setVisible(false)
-      return
-    }
-    setSessionId(id)
-    if (stored?.plannedMinutes) setPlannedMinutes(stored.plannedMinutes)
-    setVisible(true)
-
-    void (async () => {
-      try {
-        const res = await fetch(`/api/student/study-sessions/${id}`)
-        const data = await res.json()
-        if (res.ok && data.session) {
-          setStatus(data.session.status)
-          setActualSeconds(data.session.actual_seconds ?? 0)
-          setPlannedMinutes(data.session.planned_minutes ?? 15)
-          if (data.session.status === 'active') startTicks()
-          if (data.session.status === 'completed' || data.session.status === 'abandoned') {
-            clearActiveStudySession()
-            setVisible(false)
-          }
-        }
-      } catch {
-        /* keep local */
-        startTicks()
+    const timer = setTimeout(() => {
+      const stored = readActiveStudySession()
+      const id = propSessionId || stored?.sessionId || null
+      if (!id) {
+        setVisible(false)
+        return
       }
-    })()
+      setSessionId(id)
+      if (stored?.plannedMinutes) setPlannedMinutes(stored.plannedMinutes)
+      setVisible(true)
 
-    return () => clearLocal()
+      void (async () => {
+        try {
+          const res = await fetch(`/api/student/study-sessions/${id}`)
+          const data = await res.json()
+          if (res.ok && data.session) {
+            setStatus(data.session.status)
+            setActualSeconds(data.session.actual_seconds ?? 0)
+            setPlannedMinutes(data.session.planned_minutes ?? 15)
+            if (data.session.status === 'active') startTicks()
+            if (data.session.status === 'completed' || data.session.status === 'abandoned') {
+              clearActiveStudySession()
+              setVisible(false)
+            }
+          }
+        } catch {
+          /* keep local */
+          startTicks()
+        }
+      })()
+    }, 0)
+
+    return () => {
+      clearTimeout(timer)
+      clearLocal()
+    }
   }, [propSessionId, startTicks])
 
   if (!visible || !sessionId) return null

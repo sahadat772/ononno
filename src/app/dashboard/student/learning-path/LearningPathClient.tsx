@@ -106,7 +106,8 @@ export default function LearningPathClient({ studentName, classLevel }: Props) {
   }, [])
 
   useEffect(() => {
-    void loadOptions({})
+    const timer = setTimeout(() => { void loadOptions({}) }, 0)
+    return () => clearTimeout(timer)
   }, [loadOptions])
 
   const filteredSubjects = useMemo(

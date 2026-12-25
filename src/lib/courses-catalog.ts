@@ -12,6 +12,8 @@ export type CourseChapter = {
   lessons: CourseLesson[]
 }
 
+export type CourseTrack = 'kids' | 'primary' | 'secondary'
+
 export type CourseCatalogItem = {
   slug: string
   titleBn: string
@@ -31,6 +33,24 @@ export type CourseCatalogItem = {
   certificate: boolean
   chapters: CourseChapter[]
   related: string[]
+}
+
+export const COURSE_IMAGE_MAP: Record<string, string> = {
+  'kids-gk': '/images/course-kids-zone.jpg',
+  'class-one': '/images/course-class-one.jpg',
+  'primary-nctb': '/images/course-primary-nctb.jpg',
+  'secondary-stem': '/images/course-secondary-stem.jpg',
+  'hsc-ict': '/images/course-hsc-ict.jpg',
+}
+
+export function getCourseImage(slug: string): string {
+  return COURSE_IMAGE_MAP[slug] || '/images/hero-home-learning.jpg'
+}
+
+export function getCourseTrack(slug: string): CourseTrack {
+  if (slug === 'kids-gk') return 'kids'
+  if (slug === 'class-one' || slug === 'primary-nctb') return 'primary'
+  return 'secondary'
 }
 
 export const COURSES: CourseCatalogItem[] = [

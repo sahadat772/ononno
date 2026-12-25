@@ -72,10 +72,29 @@ export default function AiTeacherPanel({ lessonId, lessonTitle }: Props) {
 
   const toggleMic = () => {
     if (typeof window === 'undefined') return
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const SR =
-      (window as any).SpeechRecognition ||
-      (window as any).webkitSpeechRecognition
+    const win = window as Window & {
+      SpeechRecognition?: new () => {
+        lang: string
+        interimResults: boolean
+        maxAlternatives: number
+        onresult: ((event: { results: { [i: number]: { [j: number]: { transcript: string } } } }) => void) | null
+        onerror: (() => void) | null
+        onend: (() => void) | null
+        start: () => void
+        stop: () => void
+      }
+      webkitSpeechRecognition?: new () => {
+        lang: string
+        interimResults: boolean
+        maxAlternatives: number
+        onresult: ((event: { results: { [i: number]: { [j: number]: { transcript: string } } } }) => void) | null
+        onerror: (() => void) | null
+        onend: (() => void) | null
+        start: () => void
+        stop: () => void
+      }
+    }
+    const SR = win.SpeechRecognition || win.webkitSpeechRecognition
     if (!SR) {
       setError('এই ব্রাউজারে voice support নেই — লিখে জিজ্ঞাসা করো।')
       return

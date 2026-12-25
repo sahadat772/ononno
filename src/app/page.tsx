@@ -2,12 +2,20 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { motion } from 'framer-motion'
-import { ArrowRight, BookOpen, Menu, X } from 'lucide-react'
+import { motion, useReducedMotion } from 'framer-motion'
+import { ArrowRight, BookOpen, ChevronDown, Mic, ShieldCheck } from 'lucide-react'
+import PublicHeader from '@/components/shared/PublicHeader'
+import ResilientPhoto from '@/components/shared/ResilientPhoto'
 import SiteFooter from '@/components/shared/SiteFooter'
-import { COURSES, type CourseCatalogItem } from '@/lib/courses-catalog'
+import TypewriterText from '@/components/ui/TypewriterText'
+import {
+  COURSES,
+  getCourseImage,
+  getCourseTrack,
+  type CourseTrack,
+} from '@/lib/courses-catalog'
 
-type TrackFilter = 'all' | 'kids' | 'primary' | 'secondary'
+type TrackFilter = 'all' | CourseTrack
 
 const FILTER_TABS: { id: TrackFilter; label: string }[] = [
   { id: 'all', label: 'সব কোর্স' },
@@ -16,10 +24,47 @@ const FILTER_TABS: { id: TrackFilter; label: string }[] = [
   { id: 'secondary', label: 'সেকেন্ডারি ও HSC' },
 ]
 
-const COURSE_IMAGE_MAP: Record<string, string> = {
-  'kids-gk': '/images/course-kids-zone.jpg',
-  'secondary-stem': '/images/course-secondary-stem.jpg',
-}
+const HERO_HEADING_TEXTS = ['স্কুল যাবে ঘরে']
+const COURSES_HEADING_TEXTS = ['জনপ্রিয় কোর্স ও শ্রেণিভিত্তিক পাঠ']
+const PATH_HEADING_TEXTS = ['কীভাবে ধাপে ধাপে শেখা হয়']
+const FEATURES_HEADING_TEXTS = ['একাডেমিক ও নৈতিক শিক্ষার সমন্বয়']
+const TESTIMONIALS_HEADING_TEXTS = ['অভিভাবক ও শিক্ষকদের অভিজ্ঞতা']
+const CTA_HEADING_TEXTS = ['আজই শুরু করুন প্রথম পাঠ']
+
+const HERO_EASE = [0.16, 1, 0.3, 1] as const
+
+const HERO_BADGES = [
+  {
+    id: 'lessons',
+    icon: BookOpen,
+    title: '১০০+ রিভিউড পাঠ',
+    subtitle: 'NCTB ১ম–১২শ শ্রেণি',
+    desktopPos: 'left-6 top-10 xl:left-12 xl:top-14',
+    floatOffset: -8,
+    duration: 5.2,
+    delay: 0.45,
+  },
+  {
+    id: 'voice',
+    icon: Mic,
+    title: 'বাংলা ভয়েস সহায়তা',
+    subtitle: 'উচ্চারণ ও কুইজ চর্চা',
+    desktopPos: 'bottom-12 left-8 xl:left-14 xl:bottom-16',
+    floatOffset: 7,
+    duration: 5.8,
+    delay: 0.6,
+  },
+  {
+    id: 'parents',
+    icon: ShieldCheck,
+    title: 'অভিভাবক প্যানেল',
+    subtitle: 'দৈনিক অগ্রগতি রিপোর্ট',
+    desktopPos: 'bottom-14 right-6 xl:right-12 xl:bottom-16',
+    floatOffset: -7,
+    duration: 5.5,
+    delay: 0.72,
+  },
+] as const
 
 const KEY_METRICS = [
   { value: '১০০+', label: 'প্রকাশিত ও রিভিউড পাঠ' },
@@ -107,258 +152,219 @@ function AuthAnchor({
   )
 }
 
-function ResilientPhoto({
-  src,
-  alt,
-  className,
-  fallbackTitle,
-}: {
-  src: string
-  alt: string
-  className?: string
-  fallbackTitle: string
-}) {
-  const [failed, setFailed] = useState(false)
-
-  if (failed) {
-    return (
-      <div
-        className={`flex flex-col items-center justify-center bg-gradient-to-br from-emerald-50 via-stone-100 to-emerald-100/60 p-6 text-center text-emerald-900 ${className ?? ''}`}
-        role="img"
-        aria-label={alt}
-      >
-        <BookOpen className="mb-2 h-8 w-8 text-emerald-700/70" strokeWidth={1.5} />
-        <span className="text-sm font-medium">{fallbackTitle}</span>
-      </div>
-    )
-  }
-
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={src}
-      alt={alt}
-      referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
-      className={className}
-    />
-  )
-}
-
-function matchesFilter(course: CourseCatalogItem, filter: TrackFilter): boolean {
-  if (filter === 'all') return true
-  if (filter === 'kids') return course.slug === 'kids-gk'
-  if (filter === 'primary') return course.slug === 'class-one' || course.slug === 'primary-nctb'
-  return course.slug === 'secondary-stem' || course.slug === 'hsc-ict'
-}
-
 export default function Home() {
-  const [menuOpen, setMenuOpen] = useState(false)
   const [activeFilter, setActiveFilter] = useState<TrackFilter>('all')
+  const prefersReducedMotion = useReducedMotion()
 
-  const filteredCourses = COURSES.filter((course) => matchesFilter(course, activeFilter))
+  const filteredCourses = COURSES.filter(
+    (course) => activeFilter === 'all' || getCourseTrack(course.slug) === activeFilter,
+  )
 
   return (
     <div className="min-h-screen bg-[#F7F9F8] text-slate-900">
-      {/* Top Navigation — strict 3-zone contract */}
-      <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
-          {/* Zone 1: Single-line brand wordmark */}
-          <Link
-            href="/"
-            className="flex shrink-0 items-center gap-2.5 whitespace-nowrap focus-visible:outline-emerald-600"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/icons/logo-icon.png"
-              alt="অনন্য লোগো"
-              width={32}
-              height={32}
-              referrerPolicy="no-referrer"
-              className="h-8 w-8 rounded-lg object-cover"
-            />
-            <span
-              className="text-lg font-bold tracking-tight text-slate-900"
-              style={{ fontFamily: '"Noto Serif Bengali", Georgia, serif' }}
-            >
-              অনন্য
-            </span>
-          </Link>
-
-          {/* Zone 2: Concise single-line navigation links */}
-          <nav
-            aria-label="প্রধান নেভিগেশন"
-            className="hidden items-center gap-6 text-sm font-medium text-slate-600 md:flex"
-          >
-            <a
-              href="#courses"
-              className="shrink-0 whitespace-nowrap transition-colors hover:text-emerald-700 hover:underline hover:underline-offset-4"
-            >
-              কোর্সসমূহ
-            </a>
-            <a
-              href="#path"
-              className="shrink-0 whitespace-nowrap transition-colors hover:text-emerald-700 hover:underline hover:underline-offset-4"
-            >
-              শেখার পথ
-            </a>
-            <a
-              href="#features"
-              className="shrink-0 whitespace-nowrap transition-colors hover:text-emerald-700 hover:underline hover:underline-offset-4"
-            >
-              কেন অনন্য
-            </a>
-            <a
-              href="#testimonials"
-              className="shrink-0 whitespace-nowrap transition-colors hover:text-emerald-700 hover:underline hover:underline-offset-4"
-            >
-              মতামত
-            </a>
-            <AuthAnchor
-              href="/login"
-              className="shrink-0 whitespace-nowrap transition-colors hover:text-emerald-700 hover:underline hover:underline-offset-4"
-            >
-              লগইন
-            </AuthAnchor>
-          </nav>
-
-          {/* Zone 3: Single primary action */}
-          <div className="flex shrink-0 items-center gap-2">
-            <AuthAnchor
-              href="/register"
-              className="inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-emerald-700 px-5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800"
-            >
-              শুরু করুন
-            </AuthAnchor>
-            <button
-              type="button"
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition-colors hover:bg-slate-50 md:hidden"
-              onClick={() => setMenuOpen((prev) => !prev)}
-              aria-expanded={menuOpen}
-              aria-label={menuOpen ? 'মেনু বন্ধ করুন' : 'মেনু খুলুন'}
-            >
-              {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile navigation drawer */}
-        {menuOpen && (
-          <nav
-            aria-label="মোবাইল নেভিগেশন"
-            className="border-t border-slate-200 bg-white px-4 py-4 md:hidden"
-          >
-            <div className="flex flex-col gap-1 text-sm font-medium text-slate-700">
-              <a
-                href="#courses"
-                onClick={() => setMenuOpen(false)}
-                className="flex min-h-11 items-center rounded-lg px-3 hover:bg-slate-50"
-              >
-                কোর্সসমূহ
-              </a>
-              <a
-                href="#path"
-                onClick={() => setMenuOpen(false)}
-                className="flex min-h-11 items-center rounded-lg px-3 hover:bg-slate-50"
-              >
-                শেখার পথ
-              </a>
-              <a
-                href="#features"
-                onClick={() => setMenuOpen(false)}
-                className="flex min-h-11 items-center rounded-lg px-3 hover:bg-slate-50"
-              >
-                কেন অনন্য
-              </a>
-              <a
-                href="#testimonials"
-                onClick={() => setMenuOpen(false)}
-                className="flex min-h-11 items-center rounded-lg px-3 hover:bg-slate-50"
-              >
-                মতামত
-              </a>
-              <AuthAnchor
-                href="/login"
-                className="flex min-h-11 items-center rounded-lg px-3 hover:bg-slate-50"
-              >
-                লগইন
-              </AuthAnchor>
-            </div>
-          </nav>
-        )}
-      </header>
+      <PublicHeader isHome />
 
       <main>
-        {/* Hero Section — Balanced 2-column editorial split */}
-        <section className="border-b border-slate-200/70 bg-white">
-          <div className="mx-auto max-w-6xl px-4 pb-12 pt-10 sm:px-6 sm:pb-16 sm:pt-14 lg:px-8 lg:pb-20 lg:pt-16">
-            <div className="grid items-stretch gap-8 lg:grid-cols-12 lg:gap-12">
-              <div className="flex flex-col justify-center lg:col-span-6">
-                <p className="text-xs font-medium text-slate-500">
-                  <span>NCTB পাঠ্যক্রম</span>
-                  <span aria-hidden="true" className="mx-2 text-slate-300">
-                    ·
-                  </span>
-                  <span>ইসলামিক শিক্ষা</span>
-                  <span aria-hidden="true" className="mx-2 text-slate-300">
-                    ·
-                  </span>
-                  <span>বাংলাদেশ</span>
-                </p>
+        {/* Hero Section — Full-bleed cover banner with Framer Motion entrance & floating badges */}
+        <section className="relative overflow-hidden bg-emerald-950">
+          <div className="relative flex min-h-[490px] items-center justify-center sm:min-h-[560px] lg:min-h-[620px]">
+            <motion.div
+              aria-hidden="true"
+              className="absolute inset-0"
+              initial={prefersReducedMotion ? false : { scale: 1.06, opacity: 0.85 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 1.1, ease: HERO_EASE }}
+            >
+              <ResilientPhoto
+                src="/images/hero-cover-child.jpg"
+                alt="আনন্দিত ছোট্ট শিশু রঙ মেখে উপরের দিকে তাকিয়ে হাসছে"
+                fallbackTitle="স্কুল যাবে ঘরে"
+                className="h-full w-full object-cover object-[center_26%]"
+              />
+            </motion.div>
 
-                <h1
-                  className="mt-4 max-w-xl text-balance font-semibold leading-[1.2] tracking-tight text-slate-900"
-                  style={{
-                    fontFamily: '"Noto Serif Bengali", Georgia, serif',
-                    fontSize: 'clamp(2.25rem, 4.1vw, 3.5rem)',
-                  }}
-                >
-                  স্কুল যাবে ঘরে, প্রতিটি পাঠ নিজের গতিতে
-                </h1>
+            {/* Measured dark emerald-slate scrim for crisp white text contrast */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-b from-slate-950/60 via-slate-950/50 to-emerald-950/82"
+            />
 
-                <p className="mt-5 max-w-[60ch] text-base leading-relaxed text-slate-600 sm:text-[1.0625rem]">
-                  নার্সারি থেকে দ্বাদশ শ্রেণি পর্যন্ত রিভিউড NCTB পাঠ, কুইজ, বাংলা ভয়েস সহায়তা এবং
-                  ইসলামিক শিক্ষা—সবকিছু এক নিরাপদ বাংলা প্ল্যাটফর্মে।
-                </p>
-
-                <div className="mt-8 flex flex-wrap items-center gap-5">
-                  <AuthAnchor
-                    href="/register"
-                    className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg bg-emerald-700 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800"
+            {/* Floating highlight badges (desktop edges — clear of the child's face & headline) */}
+            <div className="pointer-events-none absolute inset-0 z-10 mx-auto hidden max-w-6xl lg:block">
+              {HERO_BADGES.map((badge) => {
+                const Icon = badge.icon
+                return (
+                  <motion.div
+                    key={badge.id}
+                    className={`pointer-events-auto absolute ${badge.desktopPos}`}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 18, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{ duration: 0.6, delay: badge.delay, ease: HERO_EASE }}
                   >
-                    বিনামূল্যে শুরু করুন
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </AuthAnchor>
-                  <a
-                    href="#courses"
-                    className="inline-flex min-h-11 items-center whitespace-nowrap text-sm font-semibold text-slate-700 underline decoration-slate-300 underline-offset-4 transition-colors hover:text-emerald-700 hover:decoration-emerald-700"
-                  >
-                    কোর্সগুলো দেখুন
-                  </a>
-                </div>
-              </div>
-
-              <div className="lg:col-span-6">
-                <div className="h-full overflow-hidden rounded-xl border border-slate-200/80 bg-stone-100">
-                  <ResilientPhoto
-                    src="/images/hero-home-learning.jpg"
-                    alt="বাংলাদেশি শিক্ষার্থী আলোময় পড়ার টেবিলে বই ও নোট নিয়ে পড়াশোনা করছে"
-                    fallbackTitle="ঘরে বসে নিরাপদ পড়াশোনা"
-                    className="aspect-[16/10] h-full w-full object-cover object-center lg:aspect-auto"
-                  />
-                </div>
-              </div>
+                    <motion.div
+                      animate={
+                        prefersReducedMotion
+                          ? undefined
+                          : { y: [0, badge.floatOffset, 0] }
+                      }
+                      transition={
+                        prefersReducedMotion
+                          ? undefined
+                          : {
+                              duration: badge.duration,
+                              repeat: Infinity,
+                              repeatType: 'mirror',
+                              ease: 'easeInOut',
+                            }
+                      }
+                      whileHover={prefersReducedMotion ? undefined : { y: -3, scale: 1.02 }}
+                      className="flex items-center gap-3 rounded-xl border border-white/60 bg-white/92 px-4 py-3 text-left text-slate-900 shadow-[0_14px_34px_-12px_rgba(2,6,23,0.45)] backdrop-blur-md"
+                    >
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-700">
+                        <Icon className="h-4.5 w-4.5" aria-hidden="true" />
+                      </span>
+                      <div className="leading-tight">
+                        <p className="whitespace-nowrap text-sm font-semibold text-slate-900">
+                          {badge.title}
+                        </p>
+                        <p className="mt-0.5 whitespace-nowrap text-xs text-slate-600">
+                          {badge.subtitle}
+                        </p>
+                      </div>
+                    </motion.div>
+                  </motion.div>
+                )
+              })}
             </div>
 
-            {/* Key metrics strip — full-width row below hero split */}
-            <div className="mt-12 grid grid-cols-2 gap-x-8 gap-y-6 border-t border-slate-200/80 pt-8 sm:grid-cols-4">
-              {KEY_METRICS.map((metric) => (
-                <div key={metric.label}>
+            <div className="relative z-10 mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 lg:px-8">
+              <motion.p
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.08, ease: HERO_EASE }}
+                className="text-xs font-medium tracking-wide text-emerald-100/90 sm:text-sm"
+              >
+                <span>NCTB পাঠ্যক্রম</span>
+                <span aria-hidden="true" className="mx-2 text-emerald-200/50">
+                  ·
+                </span>
+                <span>ইসলামিক শিক্ষা</span>
+                <span aria-hidden="true" className="mx-2 text-emerald-200/50">
+                  ·
+                </span>
+                <span>বাংলাদেশ</span>
+              </motion.p>
+
+              <motion.h1
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.16, ease: HERO_EASE }}
+                className="mx-auto mt-4 text-balance font-semibold leading-[1.15] tracking-tight text-white drop-shadow-sm"
+                style={{
+                  fontFamily: '"Noto Serif Bengali", Georgia, serif',
+                  fontSize: 'clamp(2.5rem, 5.5vw, 4.25rem)',
+                }}
+              >
+                <TypewriterText
+                  texts={HERO_HEADING_TEXTS}
+                  mode="once"
+                  speed={58}
+                  delay={240}
+                  cursorClassName="bg-emerald-300"
+                />
+              </motion.h1>
+
+              <motion.p
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.28, ease: HERO_EASE }}
+                className="mx-auto mt-4 max-w-[54ch] text-base leading-relaxed text-white/90 sm:text-lg"
+              >
+                নার্সারি থেকে দ্বাদশ শ্রেণি পর্যন্ত রিভিউড NCTB পাঠ, কুইজ, বাংলা ভয়েস সহায়তা ও
+                ইসলামিক শিক্ষা — এক নিরাপদ বাংলা প্ল্যাটফর্মে।
+              </motion.p>
+
+              <motion.div
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.38, ease: HERO_EASE }}
+                className="mt-8 flex flex-wrap items-center justify-center gap-4"
+              >
+                <AuthAnchor
+                  href="/register"
+                  className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg bg-emerald-600 px-6 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-500 active:translate-y-0"
+                >
+                  বিনামূল্যে শুরু করুন
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </AuthAnchor>
+                <AuthAnchor
+                  href="/login"
+                  className="inline-flex min-h-11 items-center whitespace-nowrap rounded-lg border border-white/60 bg-slate-950/35 px-6 py-2.5 text-sm font-semibold text-white backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-white hover:bg-white/15 active:translate-y-0"
+                >
+                  লগইন করুন
+                </AuthAnchor>
+              </motion.div>
+
+              {/* Compact badge strip for mobile & tablet viewports */}
+              <motion.div
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.5, ease: HERO_EASE }}
+                className="mt-8 flex flex-wrap items-center justify-center gap-2.5 lg:hidden"
+              >
+                {HERO_BADGES.map((badge) => {
+                  const Icon = badge.icon
+                  return (
+                    <div
+                      key={badge.id}
+                      className="inline-flex items-center gap-2 rounded-lg border border-white/45 bg-slate-950/40 px-3 py-2 text-xs font-medium text-white backdrop-blur-md"
+                    >
+                      <Icon className="h-3.5 w-3.5 shrink-0 text-emerald-300" aria-hidden="true" />
+                      <span className="whitespace-nowrap">{badge.title}</span>
+                    </div>
+                  )
+                })}
+              </motion.div>
+            </div>
+
+            {/* Subtle scroll cue */}
+            <motion.a
+              href="#courses"
+              aria-label="কোর্সগুলো দেখতে নিচে স্ক্রল করুন"
+              initial={prefersReducedMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.6, delay: 0.85, ease: HERO_EASE }}
+              className="absolute bottom-4 left-1/2 z-10 hidden -translate-x-1/2 items-center justify-center rounded-full p-2 text-white/75 transition-colors hover:text-white sm:flex"
+            >
+              <motion.span
+                animate={prefersReducedMotion ? undefined : { y: [0, 5, 0] }}
+                transition={
+                  prefersReducedMotion
+                    ? undefined
+                    : { duration: 1.9, repeat: Infinity, ease: 'easeInOut' }
+                }
+              >
+                <ChevronDown className="h-5 w-5" aria-hidden="true" />
+              </motion.span>
+            </motion.a>
+          </div>
+
+          {/* Key metrics strip — full-width row below hero cover */}
+          <div className="border-b border-slate-200/80 bg-white">
+            <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-8 gap-y-6 px-4 py-8 sm:grid-cols-4 sm:px-6 lg:px-8">
+              {KEY_METRICS.map((metric, idx) => (
+                <motion.div
+                  key={metric.label}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.45, delay: idx * 0.06, ease: HERO_EASE }}
+                >
                   <p className="text-2xl font-semibold tracking-tight text-slate-900 tabular-nums sm:text-[1.75rem]">
                     {metric.value}
                   </p>
                   <p className="mt-1 text-sm text-slate-600">{metric.label}</p>
-                </div>
+                </motion.div>
               ))}
             </div>
           </div>
@@ -372,7 +378,12 @@ export default function Home() {
                 className="text-balance text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl"
                 style={{ fontFamily: '"Noto Serif Bengali", Georgia, serif' }}
               >
-                জনপ্রিয় কোর্স ও শ্রেণিভিত্তিক পাঠ
+                <TypewriterText
+                  texts={COURSES_HEADING_TEXTS}
+                  mode="once"
+                  startOnView
+                  speed={38}
+                />
               </h2>
               <p className="mt-2 max-w-[58ch] text-sm leading-relaxed text-slate-600 sm:text-base">
                 প্রতিটি কোর্সে অধ্যায়ভিত্তিক পাঠ, অনুশীলন কুইজ ও অগ্রগতি ট্র্যাকিং যুক্ত আছে।
@@ -409,7 +420,7 @@ export default function Home() {
 
           <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {filteredCourses.map((course, index) => {
-              const photo = COURSE_IMAGE_MAP[course.slug]
+              const photo = getCourseImage(course.slug)
               const isWide = activeFilter === 'all' && index === 0
               return (
                 <motion.article
@@ -509,6 +520,16 @@ export default function Home() {
               </Link>
             ))}
           </div>
+
+          <div className="mt-6 flex justify-end">
+            <Link
+              href="/courses"
+              className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-emerald-700 underline decoration-emerald-700/30 underline-offset-4 transition-colors hover:text-emerald-800 hover:decoration-emerald-800"
+            >
+              সব কোর্স খুঁজুন
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
         </section>
 
         {/* Learning Path Section — matches #path anchor in SiteFooter */}
@@ -520,7 +541,12 @@ export default function Home() {
                   className="text-balance text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl"
                   style={{ fontFamily: '"Noto Serif Bengali", Georgia, serif' }}
                 >
-                  কীভাবে ধাপে ধাপে শেখা হয়
+                  <TypewriterText
+                    texts={PATH_HEADING_TEXTS}
+                    mode="once"
+                    startOnView
+                    speed={38}
+                  />
                 </h2>
                 <p className="mt-3 max-w-[56ch] text-sm leading-relaxed text-slate-600 sm:text-base">
                   অনন্য-তে কোনো অগোছালো কনটেন্ট নেই—পাঠ্যবই থেকে যাচাইকৃত অধ্যায়ভিত্তিক শেখার
@@ -565,7 +591,12 @@ export default function Home() {
               className="text-balance text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl"
               style={{ fontFamily: '"Noto Serif Bengali", Georgia, serif' }}
             >
-              একাডেমিক ও নৈতিক শিক্ষার সমন্বয়
+              <TypewriterText
+                texts={FEATURES_HEADING_TEXTS}
+                mode="once"
+                startOnView
+                speed={38}
+              />
             </h2>
             <p className="mt-2.5 text-sm leading-relaxed text-slate-600 sm:text-base">
               শুধু পরীক্ষার প্রস্তুতি নয়—শিশুদের নৈতিক গঠন, শুদ্ধ উচ্চারণ ও সবার জন্য সমান শিক্ষার
@@ -573,37 +604,37 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="mt-10 grid gap-6 lg:grid-cols-12">
-            {/* Primary feature card with photograph */}
-            <motion.div
+          <div className="mt-10 grid gap-6 md:grid-cols-2">
+            {/* Pillar 1: Islamic Education */}
+            <motion.article
               {...reveal}
-              className="flex flex-col overflow-hidden rounded-xl border border-slate-200/90 bg-white lg:col-span-7"
+              className="group flex flex-col overflow-hidden rounded-xl border border-slate-200/90 bg-white transition-colors hover:border-emerald-600/40"
             >
-              <div className="aspect-[16/9] overflow-hidden bg-stone-100">
+              <div className="aspect-[16/10] overflow-hidden bg-stone-100">
                 <ResilientPhoto
                   src="/images/course-islamic-study.jpg"
                   alt="কাঠের রেহালে খোলা কুরআন ও শান্ত সকালের আলো"
                   fallbackTitle="ইসলামিক শিক্ষা মডিউল"
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                 />
               </div>
-              <div className="flex flex-1 flex-col justify-between p-6 sm:p-8">
+              <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
                 <div>
                   <p className="text-xs font-medium text-slate-500">
                     কুরআন তাফসীর · তাজউইদ · হাদিস ও দুআ
                   </p>
                   <h3
-                    className="mt-2 text-xl font-semibold text-slate-900 sm:text-2xl"
+                    className="mt-2 text-xl font-semibold text-slate-900"
                     style={{ fontFamily: '"Noto Serif Bengali", Georgia, serif' }}
                   >
                     ইসলামিক শিক্ষা ও দৈনন্দিন আমল
                   </h3>
-                  <p className="mt-3 max-w-[60ch] text-sm leading-relaxed text-slate-600 sm:text-base">
+                  <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
                     কুরআন ও সহীহ হাদিসের আলোকে সহজ বাংলায় ব্যাখ্যা, আরবি হরফের উচ্চারণ অনুশীলন,
                     দুআ সংগ্রহ ও সাপ্তাহিক অধ্যয়ন মূল্যায়ন।
                   </p>
                 </div>
-                <div className="mt-6">
+                <div className="mt-5">
                   <AuthAnchor
                     href="/register"
                     className="inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-emerald-700 hover:text-emerald-800"
@@ -613,58 +644,130 @@ export default function Home() {
                   </AuthAnchor>
                 </div>
               </div>
-            </motion.div>
+            </motion.article>
 
-            {/* Stacked editorial pillars */}
-            <div className="flex flex-col divide-y divide-slate-200/90 rounded-xl border border-slate-200/90 bg-white lg:col-span-5">
-              <div className="flex flex-1 flex-col justify-center p-6 sm:p-7">
-                <h3
-                  className="text-lg font-semibold text-slate-900"
-                  style={{ fontFamily: '"Noto Serif Bengali", Georgia, serif' }}
-                >
-                  সবার জন্য বিনামূল্যে অ্যাক্সেসের সুযোগ
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                  এতিম, দরিদ্র ও প্রতিবন্ধী শিক্ষার্থীরা আবেদন করে অনুমোদন সাপেক্ষে সম্পূর্ণ
-                  বিনামূল্যে এক বছরের পূর্ণ অ্যাক্সেস পেতে পারেন।
-                </p>
-                <div className="mt-4">
+            {/* Pillar 2: Free Access */}
+            <motion.article
+              {...reveal}
+              className="group flex flex-col overflow-hidden rounded-xl border border-slate-200/90 bg-white transition-colors hover:border-emerald-600/40"
+            >
+              <div className="aspect-[16/10] overflow-hidden bg-stone-100">
+                <ResilientPhoto
+                  src="/images/pillar-free-access.jpg"
+                  alt="স্কুল ব্যাগ, নতুন খাতা ও পেন্সিলের সেট সবুজ বারান্দায় সাজানো"
+                  fallbackTitle="সবার জন্য বিনামূল্যে শিক্ষা"
+                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                />
+              </div>
+              <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
+                <div>
+                  <p className="text-xs font-medium text-slate-500">
+                    এতিম · দরিদ্র · প্রতিবন্ধী শিক্ষার্থী
+                  </p>
+                  <h3
+                    className="mt-2 text-xl font-semibold text-slate-900"
+                    style={{ fontFamily: '"Noto Serif Bengali", Georgia, serif' }}
+                  >
+                    সবার জন্য বিনামূল্যে অ্যাক্সেসের সুযোগ
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
+                    এতিম, দরিদ্র ও প্রতিবন্ধী শিক্ষার্থীরা আবেদন করে অনুমোদন সাপেক্ষে সম্পূর্ণ
+                    বিনামূল্যে এক বছরের পূর্ণ অ্যাক্সেস পেতে পারেন।
+                  </p>
+                </div>
+                <div className="mt-5">
                   <Link
                     href="/free-access"
-                    className="inline-flex items-center gap-1 whitespace-nowrap text-sm font-semibold text-emerald-700 hover:text-emerald-800"
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-emerald-700 hover:text-emerald-800"
                   >
                     ফ্রি অ্যাক্সেসের জন্য আবেদন করুন
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
                 </div>
               </div>
+            </motion.article>
 
-              <div className="flex flex-1 flex-col justify-center p-6 sm:p-7">
-                <h3
-                  className="text-lg font-semibold text-slate-900"
-                  style={{ fontFamily: '"Noto Serif Bengali", Georgia, serif' }}
-                >
-                  AI সহায়তায় ব্যক্তিগত পাঠ পরিকল্পনা
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                  কুইজের ফলাফল বিশ্লেষণ করে কোন অধ্যায়ে বেশি চর্চা দরকার তা চিহ্নিত করে এবং
-                  শিক্ষার্থীর শ্রেণি অনুযায়ী সহজ বাংলায় সহায়তা দেয়।
-                </p>
+            {/* Pillar 3: AI Study Planner */}
+            <motion.article
+              {...reveal}
+              className="group flex flex-col overflow-hidden rounded-xl border border-slate-200/90 bg-white transition-colors hover:border-emerald-600/40"
+            >
+              <div className="aspect-[16/10] overflow-hidden bg-stone-100">
+                <ResilientPhoto
+                  src="/images/pillar-ai-plan.jpg"
+                  alt="টেবিলে খোলা স্টাডি প্ল্যানার খাতা, কলম ও ট্যাবলেট"
+                  fallbackTitle="AI ব্যক্তিগত পাঠ পরিকল্পনা"
+                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                />
               </div>
+              <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
+                <div>
+                  <p className="text-xs font-medium text-slate-500">
+                    দুর্বলতা নির্ণয় · দৈনিক পরিকল্পনা
+                  </p>
+                  <h3
+                    className="mt-2 text-xl font-semibold text-slate-900"
+                    style={{ fontFamily: '"Noto Serif Bengali", Georgia, serif' }}
+                  >
+                    AI সহায়তায় ব্যক্তিগত পাঠ পরিকল্পনা
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
+                    কুইজের ফলাফল বিশ্লেষণ করে কোন অধ্যায়ে বেশি চর্চা দরকার তা চিহ্নিত করে এবং
+                    শিক্ষার্থীর শ্রেণি অনুযায়ী সহজ বাংলায় সহায়তা দেয়।
+                  </p>
+                </div>
+                <div className="mt-5">
+                  <AuthAnchor
+                    href="/register"
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-emerald-700 hover:text-emerald-800"
+                  >
+                    পরিকল্পনা শুরু করুন
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </AuthAnchor>
+                </div>
+              </div>
+            </motion.article>
 
-              <div className="flex flex-1 flex-col justify-center p-6 sm:p-7">
-                <h3
-                  className="text-lg font-semibold text-slate-900"
-                  style={{ fontFamily: '"Noto Serif Bengali", Georgia, serif' }}
-                >
-                  শিক্ষার্থী, অভিভাবক ও শিক্ষকের আলাদা প্যানেল
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                  অভিভাবকরা সন্তানের অগ্রগতি ও সাপ্তাহিক সারাংশ দেখতে পারেন এবং শিক্ষকরা সহজেই
-                  শিক্ষার্থীদের সেশন ও দুর্বলতা পর্যবেক্ষণ করতে পারেন।
-                </p>
+            {/* Pillar 4: Role Dashboards */}
+            <motion.article
+              {...reveal}
+              className="group flex flex-col overflow-hidden rounded-xl border border-slate-200/90 bg-white transition-colors hover:border-emerald-600/40"
+            >
+              <div className="aspect-[16/10] overflow-hidden bg-stone-100">
+                <ResilientPhoto
+                  src="/images/pillar-dashboards.jpg"
+                  alt="অভিভাবক ও শিক্ষক একসাথে শিক্ষার্থীর খাতা ও ট্যাবলেট দেখছেন"
+                  fallbackTitle="অভিভাবক ও শিক্ষক ড্যাশবোর্ড"
+                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                />
               </div>
-            </div>
+              <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
+                <div>
+                  <p className="text-xs font-medium text-slate-500">
+                    শিক্ষার্থী · অভিভাবক · শিক্ষক
+                  </p>
+                  <h3
+                    className="mt-2 text-xl font-semibold text-slate-900"
+                    style={{ fontFamily: '"Noto Serif Bengali", Georgia, serif' }}
+                  >
+                    শিক্ষার্থী, অভিভাবক ও শিক্ষকের আলাদা প্যানেল
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
+                    অভিভাবকরা সন্তানের অগ্রগতি ও সাপ্তাহিক সারাংশ দেখতে পারেন এবং শিক্ষকরা সহজেই
+                    শিক্ষার্থীদের সেশন ও দুর্বলতা পর্যবেক্ষণ করতে পারেন।
+                  </p>
+                </div>
+                <div className="mt-5">
+                  <AuthAnchor
+                    href="/login"
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-emerald-700 hover:text-emerald-800"
+                  >
+                    ড্যাশবোর্ডে লগইন করুন
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </AuthAnchor>
+                </div>
+              </div>
+            </motion.article>
           </div>
         </section>
 
@@ -675,7 +778,12 @@ export default function Home() {
               className="text-balance text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl"
               style={{ fontFamily: '"Noto Serif Bengali", Georgia, serif' }}
             >
-              অভিভাবক ও শিক্ষকদের অভিজ্ঞতা
+              <TypewriterText
+                texts={TESTIMONIALS_HEADING_TEXTS}
+                mode="once"
+                startOnView
+                speed={38}
+              />
             </h2>
 
             <div className="mt-10 grid gap-8 border-t border-slate-200/80 pt-10 md:grid-cols-3">
@@ -702,7 +810,12 @@ export default function Home() {
                 className="text-balance text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl"
                 style={{ fontFamily: '"Noto Serif Bengali", Georgia, serif' }}
               >
-                আজই শুরু করুন প্রথম পাঠ
+                <TypewriterText
+                  texts={CTA_HEADING_TEXTS}
+                  mode="once"
+                  startOnView
+                  speed={42}
+                />
               </h2>
               <p className="mt-2.5 text-sm leading-relaxed text-slate-600 sm:text-base">
                 কয়েক সেকেন্ডেই অ্যাকাউন্ট তৈরি করে আপনার শ্রেণির রিভিউড NCTB পাঠ ও কুইজ যাচাই
