@@ -43,13 +43,43 @@ export default function SiteFooter() {
                 </Link>
               </li>
               <li>
-                <Link href="/#path" className="transition-colors hover:text-emerald-700">
-                  শেখার পথ
+                <Link href="/lab" className="transition-colors hover:text-emerald-700">
+                  এআই ও ৩ডি ল্যাব
                 </Link>
               </li>
               <li>
-                <Link href="/#features" className="transition-colors hover:text-emerald-700">
-                  কেন অনন্য
+                <Link href="/practice-test" className="transition-colors hover:text-emerald-700">
+                  প্র্যাকটিস টেস্ট
+                </Link>
+              </li>
+              <li>
+                <Link href="/voice-tutor" className="transition-colors hover:text-emerald-700">
+                  লাইভ ভয়েস শিক্ষক
+                </Link>
+              </li>
+              <li>
+                <Link href="/live-translate" className="transition-colors hover:text-emerald-700">
+                  লাইভ স্পিচ অনুবাদক
+                </Link>
+              </li>
+              <li>
+                <Link href="/doc-analyzer" className="transition-colors hover:text-emerald-700">
+                  ডকুমেন্ট বিশ্লেষক
+                </Link>
+              </li>
+              <li>
+                <Link href="/smart-search" className="transition-colors hover:text-emerald-700">
+                  স্মার্ট সার্চ ও ম্যাচ
+                </Link>
+              </li>
+              <li>
+                <Link href="/lab-3d" className="transition-colors hover:text-emerald-700">
+                  ৩ডি বিজ্ঞান ল্যাব
+                </Link>
+              </li>
+              <li>
+                <Link href="/#path" className="transition-colors hover:text-emerald-700">
+                  শেখার পথ
                 </Link>
               </li>
               <li>

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 
 type Revision = {
   lesson_id: string
@@ -63,6 +63,7 @@ function WeekDots({ active }: { active?: boolean[] }) {
 export default function DailyPathCard() {
   const [data, setData] = useState<DailyPathData | null>(null)
   const [loading, setLoading] = useState(true)
+  const prefersReducedMotion = useReducedMotion()
 
   useEffect(() => {
     let cancelled = false
@@ -169,18 +170,52 @@ export default function DailyPathCard() {
           </div>
 
           <motion.div
-            initial={{ scale: 0.9 }}
-            animate={{ scale: 1 }}
-            className="relative flex shrink-0 flex-col items-center"
+            key={streak}
+            initial={prefersReducedMotion ? false : { scale: 0.85, y: -6, opacity: 0.8 }}
+            animate={
+              prefersReducedMotion
+                ? { scale: 1, y: 0, opacity: 1 }
+                : streak > 0
+                  ? { opacity: 1, y: [0, -6, 0], scale: [1, 1.04, 1] }
+                  : { scale: 1, y: 0, opacity: 1 }
+            }
+            transition={
+              prefersReducedMotion
+                ? { duration: 0 }
+                : streak > 0
+                  ? {
+                      opacity: { duration: 0.2 },
+                      y: {
+                        duration: 0.9,
+                        ease: 'easeInOut',
+                        repeat: Infinity,
+                        repeatDelay: 2.4,
+                      },
+                      scale: {
+                        duration: 0.9,
+                        ease: 'easeInOut',
+                        repeat: Infinity,
+                        repeatDelay: 2.4,
+                      },
+                    }
+                  : { type: 'spring', stiffness: 360, damping: 18 }
+            }
+            whileHover={prefersReducedMotion ? undefined : { scale: 1.07, y: -3 }}
+            className="relative flex shrink-0 flex-col items-center will-change-transform"
           >
             <div className="relative grid size-16 place-items-center rounded-2xl border border-orange-400/40 bg-gradient-to-br from-orange-500/30 via-amber-600/20 to-rose-600/20 shadow-lg shadow-orange-500/20 sm:size-[4.5rem]">
               <span className="text-3xl sm:text-4xl" aria-hidden>
                 🔥
               </span>
               {streak > 0 && (
-                <span className="absolute -bottom-1.5 rounded-full bg-orange-500 px-2 py-0.5 text-[11px] font-black text-white shadow-md">
+                <motion.span
+                  initial={prefersReducedMotion ? false : { scale: 0.6 }}
+                  animate={{ scale: 1 }}
+                  transition={{ type: 'spring', stiffness: 460, damping: 14, delay: 0.1 }}
+                  className="absolute -bottom-1.5 rounded-full bg-orange-500 px-2 py-0.5 text-[11px] font-black text-white shadow-md"
+                >
                   {streak}
-                </span>
+                </motion.span>
               )}
             </div>
             <p className="mt-2 text-[10px] font-bold text-orange-200/80">

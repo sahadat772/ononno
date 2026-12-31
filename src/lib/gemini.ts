@@ -10,6 +10,24 @@ if (!process.env.GEMINI_API_KEY) {
 
 export const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY ?? "",
+  httpOptions: {
+    headers: {
+      "User-Agent": "aistudio-build",
+    },
+  },
+});
+
+/**
+ * Dedicated Live API client (v1beta required for gemini-4-live WebSocket sessions).
+ */
+export const liveAi = new GoogleGenAI({
+  apiKey: process.env.GEMINI_API_KEY ?? "",
+  apiVersion: "v1beta",
+  httpOptions: {
+    headers: {
+      "User-Agent": "aistudio-build",
+    },
+  },
 });
 
 /** Default curriculum model — gemini-2.5-flash retired for new API keys. */

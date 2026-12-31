@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase'
 import { useParams } from 'next/navigation'
@@ -58,6 +58,7 @@ export default function ChapterListPage() {
   const [loading, setLoading] = useState(true)
   const [totalXP, setTotalXP] = useState(0)
   const [streak, setStreak] = useState(0)
+  const prefersReducedMotion = useReducedMotion()
 
   useEffect(() => {
     const fetchData = async () => {
@@ -225,9 +226,38 @@ export default function ChapterListPage() {
             <p className="text-[10px] text-violet-300">অধ্যায় বেছে নাও</p>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="rounded-full border border-amber-500/30 bg-amber-500/15 px-2 py-1 text-xs font-bold text-amber-300">
-              🔥 {streak}
-            </span>
+            <motion.span
+              key={streak}
+              initial={prefersReducedMotion ? false : { scale: 0.78, y: -6, opacity: 0.7 }}
+              animate={
+                prefersReducedMotion
+                  ? { scale: 1, y: 0, opacity: 1 }
+                  : streak > 0
+                    ? { scale: 1, opacity: 1, y: [0, -4, 0] }
+                    : { scale: 1, y: 0, opacity: 1 }
+              }
+              transition={
+                prefersReducedMotion
+                  ? { duration: 0 }
+                  : streak > 0
+                    ? {
+                        scale: { type: 'spring', stiffness: 420, damping: 16 },
+                        opacity: { duration: 0.2 },
+                        y: {
+                          duration: 0.85,
+                          ease: 'easeInOut',
+                          repeat: Infinity,
+                          repeatDelay: 2.6,
+                        },
+                      }
+                    : { type: 'spring', stiffness: 400, damping: 18 }
+              }
+              whileHover={prefersReducedMotion ? undefined : { scale: 1.08, y: -2 }}
+              className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/15 px-2.5 py-1 text-xs font-bold text-amber-300 will-change-transform"
+              title="দৈনিক স্ট্রিক"
+            >
+              <span aria-hidden>🔥</span> {streak}
+            </motion.span>
             <span className="rounded-full border border-violet-500/30 bg-violet-500/15 px-2 py-1 text-xs font-bold text-violet-300">
               ⚡ {Math.max(totalXP, subjectXp)}
             </span>

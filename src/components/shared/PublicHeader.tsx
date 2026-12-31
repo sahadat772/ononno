@@ -19,6 +19,7 @@ export default function PublicHeader({ isHome = false }: PublicHeaderProps) {
     { href: isHome ? '#courses' : '/courses', label: 'কোর্সসমূহ', isAnchor: isHome },
     { href: isHome ? '#path' : '/#path', label: 'শেখার পথ', isAnchor: true },
     { href: isHome ? '#features' : '/#features', label: 'কেন অনন্য', isAnchor: true },
+    { href: '/lab', label: 'ল্যাব', isAnchor: false },
     { href: '/contact', label: 'যোগাযোগ', isAnchor: false },
     { href: '/login', label: 'লগইন', isAnchor: false, hard: true },
   ]

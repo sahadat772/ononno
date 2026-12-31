@@ -171,6 +171,12 @@ export default function DashboardClient({ profile, studentProfile }: Props) {
               >
                 🎮 Kids Zone
               </Link>
+              <Link
+                href="/practice-test"
+                className="rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1.5 text-[11px] font-bold text-emerald-100 transition hover:bg-emerald-500/25 sm:text-xs"
+              >
+                ✅ প্র্যাকটিস টেস্ট
+              </Link>
             </div>
           </div>
         </motion.div>

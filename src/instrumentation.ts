@@ -16,7 +16,7 @@ export async function register() {
       console.info(
         '[ononno:monitoring] Sentry DSN detected — client/server errors will forward when reported',
       )
-    } else {
+    } else if (process.env.DEBUG_MONITORING === '1') {
       console.info('[ononno:monitoring] No SENTRY_DSN — errors log to Vercel/console only')
     }
   }
